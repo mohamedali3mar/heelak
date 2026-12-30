@@ -1,0 +1,157 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Pictures</title>
+<!-- Draws the small picture of every exercise, and of the parts of the body. Open it with `npm run coach:dev` at /tools/pictures.html -->
+<canvas id="c" style="width: 320px; height: 320px"></canvas>
+<!-- /tools/pictures.html?root=<repository>&doors draws only the parts of the body, larger, and &body the map of the whole body -->
+<p id="s">…</p>
+<script type="module">
+  // The frames are drawn by hand, so that a picture can be taken right after one.
+  let queue = []
+  window.requestAnimationFrame = (f) => queue.push(f)
+  const flush = () => {
+    const now = queue
+    queue = []
+    for (const f of now) f(performance.now())
+  }
+  const { ExercisePlayer } = await import('/@fs' + new URL(document.baseURI).searchParams.get('root') + '/web/src/player/index.ts')
+  const canvas = document.getElementById('c')
+  if (new URL(document.baseURI).searchParams.has('doors') || new URL(document.baseURI).searchParams.has('body')) canvas.style.width = canvas.style.height = '640px'
+  const out = new OffscreenCanvas(192, 192)
+  const ctx = out.getContext('2d')
+  const save = async (name, from, type, quality) => {
+    const r = await fetch('/__picture/' + name, { method: 'POST', body: await from.convertToBlob({ type, quality }) })
+    if (!r.ok) throw new Error(name)
+  }
+  const { rows } = await (await fetch('/catalog.json')).json()
+  const player = new ExercisePlayer(canvas, { data: '/data' })
+  player.pause()
+  const failed = []
+  window.progress = { done: 0, all: rows.length * 2, failed }
+  // The body map: a standing body from the front and from behind, and one see-through picture of every part in red.
+  if (new URL(document.baseURI).searchParams.has('body')) {
+    const root = new URL(document.baseURI).searchParams.get('root')
+    player.setColors(0xff4b33, null)
+    const { paintMuscles } = await import(/* @vite-ignore */ `/@fs${root}/web/src/player/paint.ts`)
+    const parts = { chest: ['الصدر'], back: ['المجنص', 'أعلى الضهر', 'الترابيس', 'أسفل الضهر'], shoulders: ['الكتف الأمامي', 'الكتف الجانبي', 'الكتف الخلفي'], arms: ['البايسبس', 'الترايسبس', 'السواعد'], legs: ['الفخذ الأمامي', 'الفخذ الخلفي', 'السمانة', 'الضامة'], glutes: ['المؤخرة', 'جانب الحوض'], core: ['عضلات الجذع', 'جوانب البطن'] }
+    const names = (await (await fetch('/catalog.json')).json()).muscles
+    for (const sex of ['male', 'female']) {
+      await player.load('dumbbell-lateral-raise', sex, [0, 0, 0, 0, 0])
+      player.loaded.group.children.slice(1).forEach((o) => (o.visible = false))
+      const { skin, body } = player.loaded
+      const source = skin.indices.length / 3
+      // Triangles of the bare body, in the order of the file.
+      const rig = (await player.library.rig(skin.clip.header.rig)).array('indices', Uint16Array)
+      const faces = async (muscle) => {
+        for (const row of rows) {
+          const group = row[4].findIndex(([m]) => names[m] === muscle)
+          if (group < 0) continue
+          const clip = await player.library.clip(row[0], sex)
+          const { counts } = clip.header
+          const all = clip.array('faces', Uint16Array)
+          const from = counts.slice(1, group + 1).reduce((a, b) => a + b, 0) / 3
+          const size = counts[group + 1] / 3
+          if (counts.reduce((a, b) => a + b, 0) / 3 !== source) continue
+          return all.subarray(from, from + size)
+        }
+        return []
+      }
+      for (const [view, turn] of [['front', 1], ['back', -1]]) {
+        const { target, distance, from } = player.home
+        player.look({ target, from: from.clone().set(0.12 * turn, 0.05, turn).normalize(), distance: distance * 0.96 })
+        const shoot = async (list) => {
+          const chosen = new Set(list)
+          const order = [...Array(source).keys()]
+          const sorted = [...order.filter((f) => !chosen.has(f)), ...order.filter((f) => chosen.has(f))]
+          const triangles = new Uint16Array(source * 3)
+          sorted.forEach((f, i) => { for (let j = 0; j < 3; j++) triangles[3 * i + j] = skin.weld[rig[3 * f + j]] })
+          const weights = paintMuscles({ points: skin.points, triangles, clip: { header: { counts: [(source - chosen.size) * 3, chosen.size * 3] } } }, [0.8])
+          const paint = body.getAttribute('paint')
+          skin.weld.forEach((id, i) => paint.setX(i, weights[id]))
+          paint.needsUpdate = true
+          player.seek(0)
+          flush()
+          const c = new OffscreenCanvas(canvas.width, canvas.height)
+          const g = c.getContext('2d', { willReadFrequently: true })
+          g.drawImage(canvas, 0, 0)
+          return g.getImageData(0, 0, c.width, c.height)
+        }
+        const bare = await shoot([])
+        const { width, height } = bare
+        let [left, top, right, bottom] = [width, height, 0, 0]
+        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (bare.data[4 * (y * width + x) + 3] > 100) { left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y) }
+        // Both sexes and every part share one frame.
+        const w = Math.round((bottom - top) * 0.52), middle = (left + right) / 2
+        const out = async (name, data) => {
+          const c = new OffscreenCanvas(width, height)
+          c.getContext('2d').putImageData(data, 0, 0)
+          const cut = new OffscreenCanvas(Math.round(560 * 0.52), 560)
+          cut.getContext('2d').drawImage(c, middle - w / 2, top, w, bottom - top, 0, 0, cut.width, 560)
+          await save(`muscles/${name}.webp`, cut, 'image/webp', 0.82)
+        }
+        await out(`body-${sex}-${view}`, bare)
+        for (const [part, list] of Object.entries(parts)) {
+          const lit = await shoot((await Promise.all(list.map(faces))).flatMap((f) => [...f]))
+          let seen = 0
+          for (let i = 0; i < lit.data.length; i += 4) {
+            const d = Math.max(0, bare.data[i + 1] - lit.data[i + 1])
+            const a = bare.data[i + 3] < 100 ? 0 : Math.min(1, d / 70)
+            lit.data[i + 3] = 255 * a
+            seen += a
+          }
+          if (seen > 60) await out(`body-${sex}-${view}-${part}`, lit)
+        }
+      }
+    }
+    window.progress.body = true
+    throw new Error('Only the body map was asked for')
+  }
+  // The doors of the library: one large picture for each part of the body, cut to its edges.
+  // Name: exercise, moment, share of the height that is kept from the top, and seen from behind.
+  const doors = { chest: ['cable-chest-press', 0.05, 0.52], back: ['wide-grip-pull-up', 0.45, 0.6, true], quads: ['bodyweight-squat', 0.45, 1], shoulders: ['dumbbell-lateral-raise', 0.5, 0.5], biceps: ['dumbbell-curl', 0.5, 0.52], triceps: ['dumbbell-tricep-kickback', 0.5, 0.62], glutes: ['single-leg-dumbbell-romanian-deadlift', 0.45, 1], core: ['v-up', 0.5, 1], cardio: ['high-knees-running', 0.2, 1], stretch: ['worlds-greatest-stretch', 0.6, 1] }
+  player.setColors(0xff4b33, null)
+  for (const [name, [id, at, keep, behind]] of Object.entries(doors)) {
+    const muscles = rows.find((r) => r[0] === id)[4]
+    await player.load(id, 'male', muscles.map(([, share]) => share))
+    player.select(name === 'cardio' || name === 'stretch' ? 0 : 1)
+    // Only the body: the machine stays away, and the person stands alone.
+    player.loaded.group.children.slice(1).forEach((o) => { if (!name.match(/shoulders|biceps|triceps|glutes/) || o.material?.map) o.visible = false })
+    if (behind) {
+      const { target, from, distance } = player.home
+      player.look({ target, from: from.clone().set(-0.35, 0.12, -1).normalize(), distance: distance * 0.8 })
+    }
+    player.seek(Math.round(player.frames * at))
+    flush()
+    const size = canvas.width
+    const all = new OffscreenCanvas(size, size)
+    const g = all.getContext('2d')
+    g.drawImage(canvas, 0, 0)
+    const { data } = g.getImageData(0, 0, size, size)
+    let [left, top, right, bottom] = [size, size, 0, 0]
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (data[4 * (y * size + x) + 3] < 128) continue
+      left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y)
+    }
+    const [w, h] = [right - left, Math.round((bottom - top) * keep)]
+    const cut = new OffscreenCanvas(w, h)
+    cut.getContext('2d').drawImage(all, left, top, w, h, 0, 0, w, h)
+    await save(`muscles/${name}.webp`, cut, 'image/webp', 0.85)
+  }
+  window.progress.doors = true
+  if (new URL(document.baseURI).searchParams.has('doors')) throw new Error('Only the doors were asked for')
+  for (const sex of ['male', 'female']) {
+    for (const [id, , , , muscles] of rows) {
+      try {
+        await player.load(id, sex, muscles.map(([, share]) => share))
+        player.seek(Math.round(player.frames * 0.45))
+        flush()
+        ctx.clearRect(0, 0, 192, 192)
+        ctx.drawImage(canvas, 0, 0, 192, 192)
+        await save(`thumbs/${id}-${sex}.webp`, out, 'image/webp', 0.8)
+      } catch (error) {
+        failed.push(`${id}-${sex}: ${error}`)
+      }
+      document.getElementById('s').textContent = `${++window.progress.done} / ${window.progress.all}, ${failed.length} failed`
+    }
+  }
+</script>

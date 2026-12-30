@@ -11,7 +11,7 @@ Open an issue with the name of the exercise, the body (male or female), the fram
 The players read the same files and must show the same thing. If you change how a clip is read, change all three, and [docs/FORMAT.md](docs/FORMAT.md).
 
 - `npm run check` must pass.
-- The Swift and Android tests must pass, see the [README](README.md#how-it-works).
+- The Swift and Android tests must pass, see the [README](docs/PLAYER.md#how-it-works).
 - Look at a few exercises yourself: `barbell-bench-press` has a bar and a bench, `alternating-hammer-curl` two dumbbells, `machine-leg-press` a machine with moving parts, `backstroke-swim` water.
 
 ## Add an exercise

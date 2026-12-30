@@ -1,0 +1,41 @@
+/* global document, setTimeout */
+// Draws the logo files, the icons and the picture for shared links. Needs `npm run coach:dev` and Chrome: node coach/tools/brand.mjs <folder with playwright-core>
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { icon, wordmark } from './logo.mjs'
+
+const { chromium } = createRequire(process.argv[2] + '/x.js')('playwright-core')
+const out = new URL('../public/', import.meta.url).pathname
+const brand = new URL('../brand/', import.meta.url).pathname
+mkdirSync(brand, { recursive: true })
+writeFileSync(`${brand}heelak-on-dark.svg`, wordmark('#fffdf8', '#ffc933'))
+writeFileSync(`${brand}heelak-on-light.svg`, wordmark('#072425', '#072425'))
+writeFileSync(`${brand}icon.svg`, icon())
+writeFileSync(`${out}logo.svg`, wordmark('#fffdf8', '#ffc933'))
+const browser = await chromium.launch({ channel: 'chrome' })
+const page = await browser.newPage()
+for (const [name, size, scale] of [['icon-192', 192, 1], ['icon-512', 512, 1], ['icon-maskable', 512, 0.84]]) {
+  await page.setViewportSize({ width: size, height: size })
+  await page.setContent(`<body style="margin:0;display:grid">${icon(scale)}`)
+  await page.screenshot({ path: `${out}${name}.png` })
+}
+// The icons of the Android app. The system cuts the shape, so the front layer keeps to the middle.
+const res = new URL('../android/app/src/main/res/', import.meta.url).pathname
+for (const [density, size] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi', 144], ['xxxhdpi', 192]]) {
+  for (const [name, width, scale, ground, round] of [['ic_launcher', size, 0.94, '#0c3a3b', 22], ['ic_launcher_round', size, 0.8, '#0c3a3b', 50], ['ic_launcher_foreground', size * 2.25, 0.58, 'none', 0]]) {
+    await page.setViewportSize({ width, height: width })
+    await page.setContent(`<body style="margin:0;display:grid;border-radius:${round}%;overflow:hidden;background:none">${icon(scale, ground)}`)
+    await page.screenshot({ path: `${res}mipmap-${density}/${name}.png`, omitBackground: true })
+  }
+}
+await page.setViewportSize({ width: 1200, height: 630 })
+await page.goto('http://localhost:5180/')
+await page.evaluate(async (logo) => {
+  document.body.innerHTML = `<div style="position:fixed;inset:0;background:#0a3334 url(art/cover.webp) left center/cover;color:#fff;direction:rtl">
+    <div style="position:absolute;right:70px;top:90px;width:580px"><div style="width:230px">${logo}</div>
+    <h1 style="font-size:84px;margin:30px 0 20px">شد حيلك..<br><mark>والباقي عليا</mark></h1><p style="font-size:30px">مدربك المجاني في الجيم، بالعربي وبالـ 3D</p></div></div>`
+  await document.fonts.ready
+  await new Promise((r) => setTimeout(r, 1200))
+}, wordmark('#fffdf8', '#ffc933'))
+await page.screenshot({ path: `${out}cover.jpg`, type: 'jpeg', quality: 86 })
+await browser.close()

@@ -13,12 +13,29 @@
     "preview": "vite preview web",
     "lint": "eslint web tools",
     "test": "vitest run --root web",
-    "check": "npm run lint && npm test && npm run build"
+    "check": "npm run lint && npm test && npm run build",
+    "coach:catalog": "node coach/tools/catalog.mjs",
+    "coach:dev": "vite coach",
+    "coach:build": "npm run coach:catalog && tsc --noEmit && vite build coach",
+    "coach:preview": "vite preview coach",
+    "coach:test": "vitest run --root coach",
+    "coach:android": "npm run coach:build && cap sync android && cd coach/android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
+    "@fontsource-variable/alexandria": "^6.0.2",
+    "@fontsource/aref-ruqaa": "^6.0.0",
+    "@fontsource/ibm-plex-sans-arabic": "^6.0.1",
+    "preact": "^11.3.0",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",

@@ -4,8 +4,12 @@ import tseslint from 'typescript-eslint'
 const node = Object.fromEntries(['Buffer', 'URL', 'console', 'process'].map((name) => [name, 'readonly']))
 
 export default tseslint.config(
-  { ignores: ['web/dist', '.build'] },
+  { ignores: ['web/dist', 'coach/dist', '.build'] },
   js.configs.recommended,
   tseslint.configs.recommended,
-  { files: ['tools/**'], languageOptions: { globals: node } },
+  { files: ['tools/**', 'coach/tools/**'], languageOptions: { globals: node } },
+  {
+    files: ['coach/src/sw.js'],
+    languageOptions: { globals: Object.fromEntries(['self', 'caches', 'URL', 'location', 'fetch', 'setTimeout'].map((name) => [name, 'readonly'])) },
+  },
 )

@@ -1,0 +1,108 @@
+import '@fontsource-variable/alexandria/index.css'
+import '@fontsource/ibm-plex-sans-arabic/400.css'
+import '@fontsource/ibm-plex-sans-arabic/600.css'
+import '@fontsource/aref-ruqaa/700.css'
+import './style.css'
+import { render } from 'preact'
+import { useEffect, useState } from 'preact/hooks'
+import { readCatalog, type Exercise } from './catalog'
+import { Dare } from './Dare'
+import { nextDay, startSession } from './coach'
+import { Home } from './Home'
+import { ExercisePage, Library } from './Library'
+import { Progress } from './Progress'
+import { Settings } from './Settings'
+import { Ready, Setup, Welcome } from './Setup'
+import { backButton, native } from './native'
+import { PlateButton } from './shapes'
+import { path as address, atStart, go, startNav, tab, type Way } from './nav'
+import { Spin } from './Spin'
+import { saved, set, useStore } from './store'
+import { base, calm, Icon } from './ui'
+import { Workout } from './Workout'
+
+const TABS = [['', 'today', 'النهارده'], ['library', 'list', 'التمارين'], ['progress', 'chart', 'تقدمك'], ['settings', 'gear', 'ظبط']]
+
+let row: Element | null = null
+addEventListener('click', (e) => (row = (e.target as Element).closest?.('a.row')), true)
+
+function App() {
+  const state = useStore()
+  const [path, setPath] = useState(address)
+  const [books, setBooks] = useState<{ all: Exercise[]; byId: Map<string, Exercise> } | null>(null)
+  const [failed, setFailed] = useState(false)
+  const load = () => {
+    setFailed(false)
+    fetch(`${base}catalog.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((file) => {
+        const all = readCatalog(file)
+        setBooks({ all, byId: new Map(all.map((e) => [e.id, e])) })
+      })
+      .catch(() => setFailed(true))
+  }
+  useEffect(() => {
+    load()
+    startNav((way: Way) => {
+      const next = address()
+      const show = () => {
+        if (next !== 'library') scrollTo(0, 0)
+        setPath(next)
+      }
+      if (!document.startViewTransition || calm() || document.hidden) return show()
+      document.documentElement.dataset.way = way
+      // The pressed picture grows into the 3D body.
+      const pressed = way === 'forward' ? row?.querySelector<HTMLElement>('.thumb') : null
+      row = null
+      if (pressed) pressed.style.viewTransitionName = 'body'
+      const move = document.startViewTransition(async () => {
+        show()
+        if (pressed) pressed.style.viewTransitionName = ''
+        await new Promise((r) => setTimeout(r, 16))
+      })
+      // A newer move ends this one early. That is fine.
+      move.ready.catch(() => {})
+      move.finished.catch(() => {})
+    })
+  }, [])
+  const [page, id, extra] = path.split('/')
+  const tabAt = Math.max(0, TABS.findIndex(([to]) => to === page || (page === 'exercise' && to === 'library')))
+  // The plate stands in the middle of the menu.
+  const at = tabAt + (state.plan.length && tabAt > 1 ? 1 : 0)
+  const train = () => {
+    if (!state.active) set({ active: startSession(state, nextDay(state), Date.now()), at: 0, restUntil: 0 })
+    go('/workout')
+  }
+  if (page === 'setup') return <Setup at={Number(id)} />
+  if (page === 'ready') return <Ready />
+  if (!state.profile && !['library', 'exercise', 'settings', 'dare'].includes(page)) return <Welcome />
+  if (failed) return <main class="page plain"><h1>التطبيق ما اتحملش</h1><p>اتأكد من النت.</p><button class="main" onClick={load}>جرب تاني</button></main>
+  if (!books) return <main class="page plain" aria-busy="true" />
+  if (page === 'workout') return <Workout {...books} />
+  if (page === 'dare') return <Dare key={path} {...books} id={id} reps={extra} />
+  if (page === 'spin') return <Spin {...books} />
+  return (
+    <>
+      {page === 'library' ? <Library {...books} />
+        : page === 'exercise' ? <ExercisePage key={id} {...books} id={id} />
+        : page === 'progress' ? <Progress {...books} />
+        : page === 'settings' ? <Settings />
+        : <Home key={state.planStart} {...books} />}
+      {!saved && <p class="warn" role="alert">المتصفح مش بيحفظ بياناتك. افتح التطبيق من نافذة عادية مش خاصة.</p>}
+      <nav class={`tabs ${state.plan.length ? 'with-plate' : ''}`} aria-label="القايمة" style={{ '--at': at }}>
+        {state.plan.length > 0 && <PlateButton busy={Boolean(state.active)} onClick={train} />}
+        {TABS.map(([to, icon, name]) => (
+          <a key={to} href={`#/${to}`} onClick={(e) => { e.preventDefault(); if (page !== to) tab(`/${to}`) }} aria-current={page === to || (page === 'exercise' && to === 'library') ? 'page' : undefined}>
+            <Icon name={icon} />
+            <span>{name}</span>
+          </a>
+        ))}
+      </nav>
+    </>
+  )
+}
+
+render(<App />, document.getElementById('app')!)
+// The app carries all its files, so it needs no service worker.
+if (native()) void backButton(atStart)
+else if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register(`${base}sw.js`)

@@ -6,6 +6,8 @@
     "moduleResolution": "bundler",
     "types": ["vite/client", "node"],
     "allowJs": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -13,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["web/src", "web/test", "web/vite.config.ts"]
+  "include": ["web/src", "web/test", "web/vite.config.ts", "coach/src", "coach/test", "coach/vite.config.ts"]
 }

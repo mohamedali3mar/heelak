@@ -1,0 +1,19 @@
+{
+  "appId": "io.github.mohamedali3mar.heelak",
+  "appName": "حيلك",
+  "webDir": "coach/dist",
+  "backgroundColor": "#0c3a3b",
+  "android": {
+    "path": "coach/android"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_plate",
+      "iconColor": "#FF4B33"
+    }
+  }
+}
