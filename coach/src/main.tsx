@@ -17,8 +17,8 @@ import { backButton, native } from './native'
 import { PlateButton } from './shapes'
 import { path as address, atStart, go, startNav, tab, type Way } from './nav'
 import { Spin } from './Spin'
-import { saved, set, useStore } from './store'
-import { base, calm, Icon } from './ui'
+import { get, saved, set, useStore } from './store'
+import { art, base, calm, Icon } from './ui'
 import { Workout } from './Workout'
 
 const TABS = [['', 'today', 'النهارده'], ['library', 'list', 'التمارين'], ['progress', 'chart', 'تقدمك'], ['settings', 'gear', 'ظبط']]
@@ -103,7 +103,9 @@ function App() {
 }
 
 // Setting everything first in a font of the system and then again takes a slow phone seconds, so the page waits a moment for its own.
-const fonts = Promise.all(['800 1em "Alexandria Variable"', '400 1em "IBM Plex Sans Arabic"', '600 1em "IBM Plex Sans Arabic"'].map((f) => document.fonts.load(f, 'حيلك 3D')))
+// Meanwhile the picture of the first visit is on its way.
+if (!get().plan.length && innerWidth < 960) new Image().src = art('hero')
+const fonts = Promise.all(['800 1em "Alexandria Variable"', '400 1em "IBM Plex Sans Arabic"', '600 1em "IBM Plex Sans Arabic"'].map((f) => document.fonts.load(f, 'حيلك')))
 void Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => render(<App />, document.getElementById('app')!))
 // The app carries all its files, so it needs no service worker.
 if (native()) void backButton(atStart)
