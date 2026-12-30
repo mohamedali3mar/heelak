@@ -541,6 +541,8 @@ p.line, div.line { cursor: auto; }
 @keyframes glow { from { opacity: 0; } 60% { opacity: 1; } }
 
 .tape { position: absolute; z-index: 1; inset-inline: -2rem; top: 47%; rotate: -4deg; background: var(--yellow); color: var(--ink); overflow: hidden; direction: rtl; }
+.tape { animation: stick 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards; }
+@keyframes stick { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
 .tape > div { display: flex; width: max-content; animation: run 26s linear infinite; }
 .tape span { display: flex; }
 .tape b { display: flex; align-items: center; gap: 1.1rem; padding: 0.35rem 0.55rem; font: 850 1.0625rem/1.7 var(--head); white-space: nowrap; }

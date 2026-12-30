@@ -102,7 +102,9 @@ function App() {
   )
 }
 
-render(<App />, document.getElementById('app')!)
+// Setting everything first in a font of the system and then again takes a slow phone seconds, so the page waits a moment for its own.
+const fonts = Promise.all(['800 1em "Alexandria Variable"', '400 1em "IBM Plex Sans Arabic"', '600 1em "IBM Plex Sans Arabic"'].map((f) => document.fonts.load(f, 'حيلك 3D')))
+void Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => render(<App />, document.getElementById('app')!))
 // The app carries all its files, so it needs no service worker.
 if (native()) void backButton(atStart)
 else if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register(`${base}sw.js`)
