@@ -237,7 +237,7 @@ export function Ready() {
       </h1>
       <div class="bento">
         <div class="t-red"><b><Count to={WEEKS} /></b><span>أسبوع</span></div>
-        <div class="t-white"><b><Count to={profile.days} /></b><span>{profile.days === 2 ? 'يومين في الأسبوع' : 'أيام في الأسبوع'}</span></div>
+        <div class="t-white"><b><Count to={profile.days} /></b><span>{unit(profile.days, ['', '', 'أيام', 'يوم'])} في الأسبوع</span></div>
         <div class="t-yellow"><b><Count to={moves} /></b><span>{unit(moves, MOVES_)}</span></div>
       </div>
       <section>
