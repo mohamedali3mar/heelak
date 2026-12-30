@@ -34,10 +34,10 @@ export async function remind(weekdays: number[], time: string): Promise<string> 
     if (notifications.length) await LocalNotifications.cancel({ notifications })
     const [hour, minute] = time.split(':').map(Number)
     await LocalNotifications.schedule({
-      // The plugin counts Sunday as 1.
-      notifications: weekdays.map((d) => ({ id: d + 1, title: 'شد حيلك!', body: 'ميعاد تمرينتك دلوقتي. الأوزان جاهزة ومستنياك.', schedule: { on: { weekday: d + 1, hour, minute }, allowWhileIdle: true } })),
+      // The plugin counts Sunday as 1. An exact alarm would send people to the system's settings first, and a few minutes do not matter here.
+      notifications: weekdays.map((d) => ({ id: d + 1, title: 'شد حيلك!', body: 'ميعاد تمرينتك دلوقتي. الأوزان جاهزة ومستنياك.', isExactNotification: false, schedule: { on: { weekday: d + 1, hour, minute }, allowWhileIdle: true } })),
     })
-    return `هفكرك يوم ${names} الساعة ${time}.`
+    return `هفكرك يوم ${names} حوالي الساعة ${time}.`
   }
   await save(new File([calendar(weekdays, time, Date.now())], 'heelak.ics', { type: 'text/calendar' }))
   return 'نزل ملف المواعيد. افتحه وهيتضاف للتقويم، وهيفكرك قبلها بنص ساعة.'
