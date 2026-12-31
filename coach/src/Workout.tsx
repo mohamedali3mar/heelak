@@ -10,6 +10,7 @@ import { Loading, Receipt } from './shapes'
 import { shareCard } from './share'
 import { tick, wakeSound, whistle } from './sound'
 import { art, count, digits, Icon, number, Plate, range, REPS, Row, Sheet, SETS } from './ui'
+import { buzz } from './native'
 
 const TOOLS: Record<Place, string[]> = {
   gym: ['machine', 'cable', 'barbell', 'dumbbell', 'body', 'kettlebell', 'band'],
@@ -128,7 +129,7 @@ function Stepper({ label, value, step, onChange }: { label: string; value: numbe
           if (!pull.current) return
           const next = Math.max(0, pull.current.from + Math.round((e.clientX - pull.current.x) / NOTCH) * step)
           if (next === value) return
-          navigator.vibrate?.(6)
+          buzz(6)
           put(next)
         }}
         onPointerUp={() => (pull.current = null)}

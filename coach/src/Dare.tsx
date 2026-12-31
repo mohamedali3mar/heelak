@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { native, shareText, SITE } from './native'
+import { buzz, native, shareText, SITE } from './native'
 import type { Exercise } from './catalog'
 import { back } from './nav'
 import { tick, whistle, wakeSound } from './sound'
@@ -76,7 +76,7 @@ export function Dare({ byId, id, reps }: { byId: Map<string, Exercise>; id?: str
           <button class="icon" aria-label="وقف التحدي" onClick={() => setPhase('pick')}><Icon name="close" /></button>
           <span class="tag">{exercise.ar}{goal ? ` · اكسر ${goal}` : ''}</span>
         </header>
-        <button class="tapper" disabled={phase === 'ready'} aria-label="دوس مع كل عدة" onPointerDown={() => { setN((x) => x + 1); navigator.vibrate?.(12) }} onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) setN((x) => x + 1) }}>
+        <button class="tapper" disabled={phase === 'ready'} aria-label="دوس مع كل عدة" onPointerDown={() => { setN((x) => x + 1); buzz(12) }} onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) setN((x) => x + 1) }}>
           <Plate share={phase === 'ready' ? 1 : left / TIME} label="الوقت اللي فاضل">
             <b key={phase === 'ready' ? `r${left}` : n} class="num hit">{phase === 'ready' ? left || 1 : n}</b>
           </Plate>

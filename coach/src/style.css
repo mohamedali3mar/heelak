@@ -40,7 +40,8 @@ ul, ol { list-style: none; padding: 0; }
 h1, h2, .bento b, .num, .side b { font-family: var(--head); }
 h1 { font-size: clamp(2.1rem, 9.4vw, 3.4rem); font-weight: 850; line-height: 1.42; letter-spacing: -0.01em; text-wrap: balance; }
 h2 { font-size: 1.25rem; font-weight: 800; line-height: 1.45; }
-mark { color: var(--ink); background: var(--yellow); border-radius: 0.22em; padding: 0 0.24em 0.14em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* One block: Safari draws a mark over two lines cut and out of place. */
+mark { display: inline-block; line-height: 1.4; color: var(--ink); background: var(--yellow); border-radius: 0.22em; padding: 0 0.24em 0.12em; }
 small { font-size: 0.875rem; line-height: 1.55; }
 .dim { color: var(--dim); font-weight: 500; }
 h2 .dim { font: 400 0.9375rem/1.5 'IBM Plex Sans Arabic', sans-serif; }

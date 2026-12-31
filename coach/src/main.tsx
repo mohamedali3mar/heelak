@@ -17,7 +17,7 @@ import { backButton, native } from './native'
 import { PlateButton } from './shapes'
 import { path as address, atStart, go, startNav, tab, type Way } from './nav'
 import { Spin } from './Spin'
-import { get, saved, set, useStore } from './store'
+import { get, keepCopy, saved, set, useStore } from './store'
 import { art, base, calm, Icon } from './ui'
 import { Workout } from './Workout'
 
@@ -43,13 +43,13 @@ function App() {
   }
   useEffect(() => {
     load()
-    startNav((way: Way) => {
+    startNav((way: Way, drawn: boolean) => {
       const next = address()
       const show = () => {
         if (next !== 'library') scrollTo(0, 0)
         setPath(next)
       }
-      if (!document.startViewTransition || calm() || document.hidden) return show()
+      if (drawn || !document.startViewTransition || calm() || document.hidden) return show()
       document.documentElement.dataset.way = way
       // The pressed picture grows into the 3D body.
       const pressed = way === 'forward' ? row?.querySelector<HTMLElement>('.thumb') : null
@@ -106,7 +106,8 @@ function App() {
 // Meanwhile the picture of the first visit is on its way.
 if (!get().plan.length && innerWidth < 960) new Image().src = art('hero')
 const fonts = Promise.all(['800 1em "Alexandria Variable"', '400 1em "IBM Plex Sans Arabic"', '600 1em "IBM Plex Sans Arabic"'].map((f) => document.fonts.load(f, 'حيلك')))
-void Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => render(<App />, document.getElementById('app')!))
+const copy = native() ? keepCopy().catch(() => {}) : null
+void Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => copy).then(() => render(<App />, document.getElementById('app')!))
 // The app carries all its files, so it needs no service worker.
 if (native()) void backButton(atStart)
 else if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register(`${base}sw.js`)

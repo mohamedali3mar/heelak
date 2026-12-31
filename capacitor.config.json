@@ -6,6 +6,9 @@
   "android": {
     "path": "coach/android"
   },
+  "ios": {
+    "path": "coach/ios"
+  },
   "plugins": {
     "SystemBars": {
       "style": "DARK",

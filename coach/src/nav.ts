@@ -14,7 +14,10 @@ const entry = () => history.state as Entry | null
 let depth = entry()?.depth ?? 0
 /** True while several steps back are made at once: the screens in between are not shown. */
 let jumping = false
-let show: (way: Way) => void = () => {}
+/** `drawn`: the swipe of the phone has already moved the screen. */
+type Show = (way: Way, drawn: boolean) => void
+let show: Show = () => {}
+let drawn = false
 
 /** True on the first screen, where the phone's back button leaves the app. */
 export const atStart = () => depth === 0
@@ -22,11 +25,12 @@ export const atStart = () => depth === 0
 export const path = () => location.hash.slice(2)
 const url = (to: string) => `${location.pathname}${location.search}#${to}`
 
-export function startNav(onShow: (way: Way) => void) {
+export function startNav(onShow: Show) {
   show = onShow
-  // A layer that was open before a reload is closed now.
-  history.replaceState({ depth }, '')
-  addEventListener('popstate', () => {
+  // A layer that was open before a reload is closed now. The first screen gets a hash too: without one Safari sends no hashchange on the way back to it.
+  history.replaceState({ depth }, '', location.hash ? undefined : url('/'))
+  addEventListener('popstate', (e) => {
+    drawn = Boolean(e.hasUAVisualTransition)
     const at = entry()
     // A followed link has no entry yet: the event for the new address gives it one.
     if (at) depth = at.depth
@@ -36,20 +40,21 @@ export function startNav(onShow: (way: Way) => void) {
     const at = entry()
     const way = at ? 'back' : 'forward'
     if (!at) history.replaceState({ depth: ++depth }, '')
-    show(way)
+    show(way, drawn)
+    drawn = false
   })
 }
 
 function replace(to: string, way: Way) {
   history.replaceState({ depth }, '', url(to))
-  show(way)
+  show(way, false)
 }
 
 export function go(to: string, way: Way = 'forward') {
   // What opens from a layer takes its place.
   if (entry()?.layer) return replace(to, way)
   history.pushState({ depth: ++depth }, '', url(to))
-  show(way)
+  show(way, false)
 }
 
 export const back = (fallback = '/') => (depth > 0 ? history.back() : replace(fallback, 'back'))

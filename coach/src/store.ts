@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { State } from './coach'
+import { readCopy, writeCopy } from './native'
 
 const KEY = 'captain-v1'
 export const empty = (): State => ({ profile: null, plan: [], planStart: 0, sessions: [], active: null, at: 0, restUntil: 0, restFor: 0, weights: [], dares: {} })
@@ -49,6 +50,23 @@ export function useStore() {
     return () => void listeners.delete(l)
   }, [])
   return state
+}
+
+/** In the apps: brings the data back if the web view lost it, and writes every change to a file as well. */
+export async function keepCopy() {
+  if (localStorage.getItem(KEY) === null) {
+    const copy = parse(await readCopy())
+    if (copy) set(copy)
+  }
+  let timer = 0
+  const write = () => {
+    clearTimeout(timer)
+    timer = 0
+    writeCopy(JSON.stringify(state))
+  }
+  if (state.profile) write()
+  listeners.add(() => (timer ||= window.setTimeout(write, 400)))
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) write() })
 }
 
 // Two open tabs must not overwrite each other.

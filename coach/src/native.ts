@@ -1,7 +1,37 @@
-/** What differs between the page in a browser and the Android app. The parts of the app are only fetched there. */
+/** What differs between the page in a browser and the apps for Android and iPhone. The parts of the app are only fetched there. */
 export const SITE = 'https://mohamedali3mar.github.io/heelak/'
 
-export const native = () => Boolean((window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.())
+const shell = () => (window as { Capacitor?: { isNativePlatform?: () => boolean; getPlatform?: () => string } }).Capacitor
+export const native = () => Boolean(shell()?.isNativePlatform?.())
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+/** A pattern of milliseconds: on, off, on. Safari cannot vibrate, so the iPhone app asks the system. */
+export function buzz(pattern: number | number[]) {
+  if (shell()?.getPlatform?.() !== 'ios') return void navigator.vibrate?.(pattern)
+  void import('@capacitor/haptics').then(async ({ Haptics, ImpactStyle }) => {
+    for (const [i, ms] of [pattern].flat().entries()) {
+      if (i % 2 === 0) await (ms < 100 ? Haptics.impact({ style: ms < 30 ? ImpactStyle.Light : ImpactStyle.Medium }) : Haptics.vibrate({ duration: ms }))
+      if (Array.isArray(pattern)) await wait(ms)
+    }
+  }).catch(() => {})
+}
+
+const COPY = 'heelak.json'
+
+/** The system may clear what a web view stores when space runs out, so the app also keeps a file of its own. */
+export async function readCopy() {
+  const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
+  return Filesystem.readFile({ path: COPY, directory: Directory.Library, encoding: Encoding.UTF8 }).then((f) => String(f.data), () => null)
+}
+
+let writing: Promise<unknown> = Promise.resolve()
+export function writeCopy(data: string) {
+  writing = writing.then(async () => {
+    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
+    await Filesystem.writeFile({ path: COPY, data, directory: Directory.Library, encoding: Encoding.UTF8 })
+  }).catch(() => {})
+}
 
 const closed = (e: unknown) => /cancel|abort/i.test(`${(e as Error).name} ${(e as Error).message}`)
 
@@ -13,7 +43,7 @@ const base64 = (file: Blob) =>
     reader.readAsDataURL(file)
   })
 
-/** Saves a file on the device. An Android app has no downloads of its own, so the person picks where it goes. */
+/** Saves a file on the device. An app has no downloads of its own, so the person picks where it goes. */
 export async function save(file: File) {
   if (native()) {
     const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
@@ -53,8 +83,9 @@ export async function shareText(text: string, url: string) {
   return false
 }
 
-/** The phone's back button: one step back, and out of the app from the first screen. */
+/** The back button of an Android phone: one step back, and out of the app from the first screen. An iPhone has a swipe from the edge instead, which the app sends here. */
 export async function backButton(first: () => boolean) {
+  addEventListener('swipeback', () => { if (!first()) history.back() })
   const { App } = await import('@capacitor/app')
   await App.addListener('backButton', () => {
     if (first()) void App.minimizeApp()

@@ -5,6 +5,7 @@ import { back, go } from './nav'
 import { minutes } from './programs'
 import { get, set, useStore } from './store'
 import { calm, doseText, Icon, Row, Said } from './ui'
+import { buzz } from './native'
 
 const COLOURS = [['#ff4b33', '#072425'], ['#fffdf8', '#072425'], ['#ffc933', '#072425']]
 const STEP = 360 / SPINS.length
@@ -33,7 +34,7 @@ export function Spin({ byId }: { byId: Map<string, Exercise> }) {
     setTurn(turn + 1)
     // Five rounds, and it stops somewhere inside the part, not always in the middle.
     setAngle(Math.ceil(angle / 360) * 360 + 1800 - pick * STEP + (Math.random() - 0.5) * STEP * 0.6)
-    navigator.vibrate?.([20, 40, 20, 60, 20, 90, 20, 140, 20, 220, 20])
+    buzz([20, 40, 20, 60, 20, 90, 20, 140, 20, 220, 20])
     timer.current = window.setTimeout(() => {
       setTurning(false)
       setResult(pick)

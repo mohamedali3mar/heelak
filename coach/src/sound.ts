@@ -1,3 +1,5 @@
+import { buzz } from './native'
+
 let audio: AudioContext | null = null
 /** A phone only allows sound that was started by a touch. */
 export function wakeSound() {
@@ -35,11 +37,11 @@ function tone(at: number, long: number, pitch: number, loud: number, tremble = 0
 
 /** The whistle of the coach: short and then long. */
 export function whistle() {
-  navigator.vibrate?.([200, 100, 400])
+  buzz([200, 100, 400])
   tone(0, 0.16, 2650, 0.28, 170)
   tone(0.24, 0.55, 2650, 0.28, 170)
 }
 export function tick() {
-  navigator.vibrate?.(15)
+  buzz(15)
   tone(0, 0.07, 880, 0.12)
 }

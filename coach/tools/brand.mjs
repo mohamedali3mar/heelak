@@ -28,6 +28,14 @@ for (const [density, size] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhd
     await page.screenshot({ path: `${res}mipmap-${density}/${name}.png`, omitBackground: true })
   }
 }
+// The icon and the first screen of the iPhone app. Apple cuts the corners itself and takes no see-through icon.
+const ios = new URL('../ios/App/App/Assets.xcassets/', import.meta.url).pathname
+await page.setViewportSize({ width: 1024, height: 1024 })
+await page.setContent(`<body style="margin:0;display:grid">${icon()}`)
+await page.screenshot({ path: `${ios}AppIcon.appiconset/AppIcon-512@2x.png` })
+await page.setViewportSize({ width: 2732, height: 2732 })
+await page.setContent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#0c3a3b"><div style="width:640px">${wordmark('#fffdf8', '#ffc933')}</div>`)
+await page.screenshot({ path: `${ios}Splash.imageset/splash.png` })
 await page.setViewportSize({ width: 1200, height: 630 })
 await page.goto('http://localhost:5180/')
 await page.evaluate(async (logo) => {
