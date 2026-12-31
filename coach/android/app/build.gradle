@@ -7,6 +7,12 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The upload key lives outside the project. tools/android-release.sh makes it.
+def keys = new File(System.getenv('HEELAK_KEYS') ?: "${System.getProperty('user.home')}/.heelak")
+def keySettings = new Properties()
+def keySettingsFile = new File(keys, 'keystore.properties')
+if (keySettingsFile.exists()) keySettingsFile.withInputStream { keySettings.load(it) }
+
 android {
     namespace = "io.github.mohamedali3mar.heelak"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +28,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (keySettings.password) {
+            upload {
+                storeFile new File(keys, 'upload.jks')
+                storePassword keySettings.password
+                keyAlias 'upload'
+                keyPassword keySettings.password
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName('upload')
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
