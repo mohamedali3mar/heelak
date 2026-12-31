@@ -26,7 +26,7 @@ const SLIDES = [
 const TABLET = [null, 'today', 'exercise', 'muscles', 'library']
 const OUT = [
   { dir: 'google-play', name: 'phone', width: 1080, height: 1920, device: 'phone' },
-  { dir: 'google-play', name: 'tablet', width: 1600, height: 2560, device: 'tablet' },
+  { dir: 'google-play', name: 'tablet', width: 1440, height: 2560, device: 'tablet' },
   { dir: 'app-store', name: 'iphone-6.9', width: 1320, height: 2868, device: 'phone' },
   { dir: 'app-store', name: 'ipad-13', width: 2064, height: 2752, device: 'tablet' },
 ]
@@ -41,7 +41,7 @@ function slide(s, lang, { width: w, height: h, device }) {
     return `${head}<div style="position:absolute;inset:auto 0 0;height:${h * 0.72}px;background:url(${file('art/coach-lifting.jpg')}) center bottom/${wide ? 'auto 100%' : 'cover'} no-repeat"></div>
       <div style="position:absolute;z-index:2;inset:auto 0 ${h * 0.045}px;display:grid;place-items:center"><div style="background:#0c3a3b;border-radius:${w * 0.05}px;padding:${w * 0.032}px ${w * 0.05}px;width:${w * (wide ? 0.32 : 0.42)}px">${wordmark('#fffdf8', lang)}</div></div>`
   }
-  const width = wide ? w * 0.8 : Math.min(w * 0.8, h * 0.44)
+  const width = wide ? w * (h > w * 1.7 ? 0.9 : 0.8) : Math.min(w * 0.8, h * 0.44)
   const rim = width * (wide ? 0.022 : 0.03)
   return `${head}<div style="position:absolute;left:${(w - width) / 2}px;top:${h * 0.05 + title * 2.84 + h * 0.035}px;width:${width}px;box-sizing:border-box;padding:${rim}px;background:#04191a;border-radius:${width * (wide ? 0.055 : 0.13)}px;box-shadow:0 ${w * 0.03}px ${w * 0.08}px #0008, inset 0 0 0 ${rim * 0.15}px #3f6665">
     <img src="${file(`screens/${lang}/${device}/${s.screen}.png`)}" style="display:block;width:100%;border-radius:${width * (wide ? 0.036 : 0.102)}px"></div>`
