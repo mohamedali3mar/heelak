@@ -12,7 +12,7 @@ Your own gym plan, 684 exercises in 3D and smart weight tracking. Works offline.
 
 **Full description** (4000)
 
-You lift. We do the rest.
+You lift. I've got the rest.
 
 Heelak is a complete gym coach in your phone. It builds a plan around your days and your goal, shows every move as a 3D model, and works out the right weight for your next workout.
 
