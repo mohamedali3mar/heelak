@@ -49,9 +49,9 @@ for (const [key, list] of Object.entries(names)) {
   if (list.length !== seen[key] + 1) throw new Error(`${key}: ${list.length} Arabic names for ${seen[key] + 1} exercises`)
 }
 
-writeFileSync(at('../public/catalog.json'), JSON.stringify({ muscles: Object.values(terms.muscles), mistakes: Object.values(terms.mistakes), rows }))
+writeFileSync(at('../public/catalog.json'), JSON.stringify({ muscles: Object.values(terms.muscles), mistakes: Object.values(terms.mistakes), wrong: mistakes, rows }))
 
-const packages = ['three', 'preact', '@fontsource-variable/alexandria', '@fontsource/ibm-plex-sans-arabic', '@fontsource/aref-ruqaa', '@capacitor/core', '@capacitor/android', '@capacitor/app', '@capacitor/filesystem', '@capacitor/share', '@capacitor/local-notifications']
+const packages = ['three', 'preact', '@fontsource-variable/alexandria', '@fontsource/ibm-plex-sans-arabic', '@fontsource/aref-ruqaa', '@capacitor/core', '@capacitor/android', '@capacitor/ios', '@capacitor/haptics', '@capacitor/app', '@capacitor/filesystem', '@capacitor/share', '@capacitor/local-notifications']
 writeFileSync(
   at('../public/licenses.txt'),
   [

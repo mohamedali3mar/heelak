@@ -1,39 +1,42 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { WEEKDAYS, WEEKS } from './coach'
+import { shortDay, WEEKDAYS, WEEKS } from './coach'
 import { back, go, home, rewind } from './nav'
 import { crowded, makePlan, minutes, PHASES, reasons, type Profile } from './programs'
 import { remind } from './remind'
 import { Loading, Tape } from './shapes'
 import { set, useStore } from './store'
 import { art, base, Count, Icon, Logo, MOVES_, scene, thumb, unit } from './ui'
+import { english, SPOKEN, speak, t } from './lang'
 
 export function Welcome() {
+  const other = english ? 'ar' : 'en'
   return (
     <main class="welcome">
       <picture>
         <source media="(min-width: 60rem)" srcset={art('cover')} />
-        <img class="back" src={art('hero')} alt="الكابتن واقف قدام طارة حمرا كبيرة" />
+        <img class="back" src={art('hero')} alt={t('الكابتن واقف قدام طارة حمرا كبيرة')} />
       </picture>
       <Logo />
-      <Tape words={['684 تمرين 3D', 'من غير نت', 'من غير حساب', 'مجاني للآخر']} />
+      <button class="tongue" lang={other} onClick={() => speak(other)}>{SPOKEN[other]}</button>
+      <Tape words={[t('684 تمرين 3D'), t('من غير نت'), t('من غير حساب'), t('مجاني للآخر')]} />
       <div class="words">
         <h1>
-          شد حيلك..
+          {t('شد حيلك..')}
           <br />
-          <mark>والباقي عليا</mark>
+          <mark>{t('والباقي عليا')}</mark>
         </h1>
-        <p>برنامج على مقاسك، وشرح 3D لكل حركة، ومتابعة لأوزانك تمرينة بتمرينة.</p>
+        <p>{t('برنامج على مقاسك، وشرح 3D لكل حركة، ومتابعة لأوزانك تمرينة بتمرينة.')}</p>
         <a class="main" href="#/setup">
-          يلا نبدأ
+          {t('يلا نبدأ')}
           <Icon name="next" />
         </a>
         <a class="quiet" href="#/library">
-          اتفرج على الـ 684 تمرين الأول
+          {t('اتفرج على الـ 684 تمرين الأول')}
         </a>
       </div>
       <span class="sticker" aria-hidden="true">
-        <b>مجاني</b>
-        ومن غير حساب
+        <b>{t('مجاني')}</b>
+        {t('ومن غير حساب')}
       </span>
     </main>
   )
@@ -60,74 +63,74 @@ const ask = <K extends keyof Profile>(q: Question<K>) => q as unknown as Questio
 
 const QUESTIONS = [
   ask({
-    key: 'goal', title: 'عاوز توصل', mark: 'لإيه؟', said: 'مفيش إجابة غلط.. قول اللي في نفسك', look: 'lines',
+    key: 'goal', title: t('عاوز توصل'), mark: t('لإيه؟'), said: t('مفيش إجابة غلط.. قول اللي في نفسك'), look: 'lines',
     options: [
-      { value: 'muscle', title: 'أبني عضل', note: 'أوزان متوسطة وعدات أكتر', image: art('ask-muscle') },
-      { value: 'strength', title: 'أبقى أقوى', note: 'أوزان أتقل وراحة أطول', image: art('ask-strength') },
-      { value: 'fitness', title: 'أخس وأبقى لايق', note: 'راحة أقل. ونزول الوزن معظمه من الأكل', image: art('ask-fitness') },
+      { value: 'muscle', title: t('أبني عضل'), note: t('أوزان متوسطة وعدات أكتر'), image: art('ask-muscle') },
+      { value: 'strength', title: t('أبقى أقوى'), note: t('أوزان أتقل وراحة أطول'), image: art('ask-strength') },
+      { value: 'fitness', title: t('أخس وأبقى لايق'), note: t('راحة أقل. ونزول الوزن معظمه من الأكل'), image: art('ask-fitness') },
     ],
   }),
   ask({
-    key: 'level', title: 'بتتمرن', mark: 'من إمتى؟', said: 'كلنا بدأنا من الصفر', look: 'lines',
+    key: 'level', title: t('بتتمرن'), mark: t('من إمتى؟'), said: t('كلنا بدأنا من الصفر'), look: 'lines',
     options: [
-      { value: 'new', title: 'لسه بادئ', note: 'هنبدأ بأجهزة وحركات سهلة', image: art('ask-new') },
-      { value: 'trained', title: 'من 6 شهور وأكتر', note: 'هندخل على البار والمجموعات الأكتر', image: art('ask-trained') },
+      { value: 'new', title: t('لسه بادئ'), note: t('هنبدأ بأجهزة وحركات سهلة'), image: art('ask-new') },
+      { value: 'trained', title: t('من 6 شهور وأكتر'), note: t('هندخل على البار والمجموعات الأكتر'), image: art('ask-trained') },
     ],
   }),
   ask({
-    key: 'place', title: 'هتتمرن', mark: 'بإيه؟', said: 'حتى من غير أدوات.. هنشتغل', look: 'tiles',
+    key: 'place', title: t('هتتمرن'), mark: t('بإيه؟'), said: t('حتى من غير أدوات.. هنشتغل'), look: 'tiles',
     options: [
-      { value: 'gym', title: 'جيم كامل', note: 'بار وأجهزة وكابلات', image: art('gym') },
-      { value: 'dumbbell', title: 'دمبل في البيت', note: 'دمبل وبس', image: art('home') },
-      { value: 'body', title: 'وزن جسمك', note: 'من غير أدوات خالص', image: art('body') },
+      { value: 'gym', title: t('جيم كامل'), note: t('بار وأجهزة وكابلات'), image: art('gym') },
+      { value: 'dumbbell', title: t('دمبل في البيت'), note: t('دمبل وبس'), image: art('home') },
+      { value: 'body', title: t('وزن جسمك'), note: t('من غير أدوات خالص'), image: art('body') },
     ],
   }),
   ask({
-    key: 'weekdays', title: 'فاضي', mark: 'أنهي أيام؟', said: 'اختار اللي هتلتزم بيه.. وأنا هرتب الباقي', look: 'week', many: true,
-    options: [6, 0, 1, 2, 3, 4, 5].map((d) => ({ value: d, title: WEEKDAYS[d] })),
+    key: 'weekdays', title: t('فاضي'), mark: t('أنهي أيام؟'), said: t('اختار اللي هتلتزم بيه.. وأنا هرتب الباقي'), look: 'week', many: true,
+    options: [6, 0, 1, 2, 3, 4, 5].map((d) => ({ value: d, title: shortDay(d) })),
   }),
   ask({
-    key: 'minutes', title: 'معاك وقت', mark: 'قد إيه؟', said: 'نص ساعة مظبوطة تكفي', look: 'numbers',
+    key: 'minutes', title: t('معاك وقت'), mark: t('قد إيه؟'), said: t('نص ساعة مظبوطة تكفي'), look: 'numbers',
     options: [
-      { value: 30, title: 'دقيقة', big: '30' },
-      { value: 45, title: 'دقيقة', big: '45' },
-      { value: 60, title: 'دقيقة', big: '60' },
+      { value: 30, title: t('دقيقة'), big: '30' },
+      { value: 45, title: t('دقيقة'), big: '45' },
+      { value: 60, title: t('دقيقة'), big: '60' },
     ],
   }),
   ask({
-    key: 'focus', title: 'عاوز', mark: 'تركز على إيه؟', said: 'هزودلك شغلها.. من غير ما ننسى الباقي', look: 'parts',
+    key: 'focus', title: t('عاوز'), mark: t('تركز على إيه؟'), said: t('هزودلك شغلها.. من غير ما ننسى الباقي'), look: 'parts',
     options: [
-      { value: 'none', title: 'متوازن', image: `${base}muscles/quads.webp` },
-      { value: 'chest', title: 'صدر', image: `${base}muscles/chest.webp` },
-      { value: 'back', title: 'ضهر', image: `${base}muscles/back.webp` },
-      { value: 'shoulders', title: 'كتف', image: `${base}muscles/shoulders.webp` },
-      { value: 'arms', title: 'دراع', image: `${base}muscles/biceps.webp` },
-      { value: 'legs', title: 'رجل', image: `${base}muscles/cardio.webp` },
-      { value: 'glutes', title: 'مؤخرة', image: `${base}muscles/glutes.webp` },
+      { value: 'none', title: t('متوازن'), image: `${base}muscles/quads.webp` },
+      { value: 'chest', title: t('صدر'), image: `${base}muscles/chest.webp` },
+      { value: 'back', title: t('ضهر'), image: `${base}muscles/back.webp` },
+      { value: 'shoulders', title: t('كتف'), image: `${base}muscles/shoulders.webp` },
+      { value: 'arms', title: t('دراع'), image: `${base}muscles/biceps.webp` },
+      { value: 'legs', title: t('رجل'), image: `${base}muscles/cardio.webp` },
+      { value: 'glutes', title: t('مؤخرة'), image: `${base}muscles/glutes.webp` },
     ],
   }),
   ask({
-    key: 'limits', title: 'في حاجة', mark: 'بتوجعك؟', said: 'هبعدك عن اللي يحمل عليها', look: 'lines', many: true,
+    key: 'limits', title: t('في حاجة'), mark: t('بتوجعك؟'), said: t('هبعدك عن اللي يحمل عليها'), look: 'lines', many: true,
     options: [
-      { value: 'knee', title: 'الركبة', note: 'هنقلل السكوات العميق والنط', image: art('ask-knee') },
-      { value: 'back', title: 'أسفل الضهر', note: 'هنبعد عن الديدليفت والميل', image: art('ask-back') },
-      { value: 'shoulder', title: 'الكتف', note: 'هنبعد عن الضغط فوق الراس', image: art('ask-shoulder') },
+      { value: 'knee', title: t('الركبة'), note: t('هنقلل السكوات العميق والنط'), image: art('ask-knee') },
+      { value: 'back', title: t('أسفل الضهر'), note: t('هنبعد عن الديدليفت والميل'), image: art('ask-back') },
+      { value: 'shoulder', title: t('الكتف'), note: t('هنبعد عن الضغط فوق الراس'), image: art('ask-shoulder') },
     ],
   }),
   ask({
-    key: 'sex', title: 'مين', mark: 'يشرحلك؟', said: 'المجسم ده هيوريك كل حركة', look: 'tiles',
+    key: 'sex', title: t('مين'), mark: t('يشرحلك؟'), said: t('المجسم ده هيوريك كل حركة'), look: 'tiles',
     options: [
-      { value: 'male', title: 'مجسم راجل', image: thumb('double-kettlebell-clean-and-press', 'male') },
-      { value: 'female', title: 'مجسم ست', image: thumb('double-kettlebell-clean-and-press', 'female') },
+      { value: 'male', title: t('مجسم راجل'), image: thumb('double-kettlebell-clean-and-press', 'male') },
+      { value: 'female', title: t('مجسم ست'), image: thumb('double-kettlebell-clean-and-press', 'female') },
     ],
   }),
 ]
 
 function hint(days: number[]) {
-  if (days.length < 2) return 'اختار يومين على الأقل. 3 أيام بداية ممتازة.'
-  if (days.length === 5) return '5 أيام آخرك. جسمك بيكبر في الراحة.'
-  if (days.length <= 3 && crowded(days)) return 'في أيام ورا بعض. لو تقدر تسيب يوم بينهم يبقى أحسن، ولو لأ هقسمهالك.'
-  return days.length === 4 ? 'تمام. هقسمهم علوي وسفلي.' : 'توزيع ممتاز، بين كل تمرينة والتانية راحة.'
+  if (days.length < 2) return t('اختار يومين على الأقل. 3 أيام بداية ممتازة.')
+  if (days.length === 5) return t('5 أيام آخرك. جسمك بيكبر في الراحة.')
+  if (days.length <= 3 && crowded(days)) return t('في أيام ورا بعض. لو تقدر تسيب يوم بينهم يبقى أحسن، ولو لأ هقسمهالك.')
+  return days.length === 4 ? t('تمام. هقسمهم علوي وسفلي.') : t('توزيع ممتاز، بين كل تمرينة والتانية راحة.')
 }
 
 /** The answers so far. They stay when the page is loaded again in the middle. */
@@ -187,10 +190,10 @@ export function Setup({ at }: { at: number }) {
   return (
     <main class="setup">
       <header class="bar">
-        <button class="icon" aria-label="رجوع" onClick={() => back()}>
+        <button class="icon" aria-label={t('رجوع')} onClick={() => back()}>
           <Icon name="back" />
         </button>
-        <Loading now={step} parts={QUESTIONS.map((_, i) => (i < step ? 1 : 0))} label={`سؤال ${step + 1} من ${QUESTIONS.length}`} />
+        <Loading now={step} parts={QUESTIONS.map((_, i) => (i < step ? 1 : 0))} label={t`سؤال ${step + 1} من ${QUESTIONS.length}`} />
         <b class="num">{step + 1}/{QUESTIONS.length}</b>
       </header>
       <section key={step} class="question">
@@ -214,12 +217,12 @@ export function Setup({ at }: { at: number }) {
         {week && <p class="hint" role="status">{hint(chosen as number[])}</p>}
         {q.many && (
           <button class="main" disabled={week && chosen.length < 2} onClick={() => pick(chosen as Profile[keyof Profile])}>
-            {chosen.length ? 'تمام، كمل' : week ? 'اختار أيامك' : 'لأ، كله تمام'}
+            {chosen.length ? t('تمام، كمل') : week ? t('اختار أيامك') : t('لأ، كله تمام')}
             <Icon name="next" />
           </button>
         )}
-        {step === 0 && active && <p class="note">عندك تمرينة شغالة دلوقتي. لو كملت لآخر سؤال هتتمسح.</p>}
-        {step === 0 && <small class="legal">لو عندك إصابة أو مرض مزمن أو حمل، اسأل دكتور قبل ما تبدأ. الكلام هنا إرشاد عام مش نصيحة طبية.</small>}
+        {step === 0 && active && <p class="note">{t('عندك تمرينة شغالة دلوقتي. لو كملت لآخر سؤال هتتمسح.')}</p>}
+        {step === 0 && <small class="legal">{t('لو عندك إصابة أو مرض مزمن أو حمل، اسأل دكتور قبل ما تبدأ. الكلام هنا إرشاد عام مش نصيحة طبية.')}</small>}
       </section>
     </main>
   )
@@ -233,36 +236,36 @@ export function Ready() {
   return (
     <main class="ready">
       <h1>
-        برنامجك <mark>جاهز</mark>
+        {t('برنامجك')}{' '}<mark>{t('جاهز')}</mark>
       </h1>
       <div class="bento">
-        <div class="t-red"><b><Count to={WEEKS} /></b><span>أسبوع</span></div>
-        <div class="t-white"><b><Count to={profile.days} /></b><span>{unit(profile.days, ['', '', 'أيام', 'يوم'])} في الأسبوع</span></div>
+        <div class="t-red"><b><Count to={WEEKS} /></b><span>{t('أسبوع')}</span></div>
+        <div class="t-white"><b><Count to={profile.days} /></b><span>{unit(profile.days, ['', '', t('أيام'), t('يوم')])}{' '}{t('في الأسبوع')}</span></div>
         <div class="t-yellow"><b><Count to={moves} /></b><span>{unit(moves, MOVES_)}</span></div>
       </div>
       <section>
-        <h2>أسبوعك</h2>
+        <h2>{t('أسبوعك')}</h2>
         <ol class="agenda">
           {plan.map((d, i) => (
             <li key={i} style={{ '--i': i }}>
               <img src={art(scene(d))} alt="" />
               <span>
-                <small>{d.weekday === undefined ? `تمرينة ${i + 1}` : `يوم ${WEEKDAYS[d.weekday]}`}</small>
-                <strong>{d.name}</strong>
+                <small>{d.weekday === undefined ? t`تمرينة ${i + 1}` : t`يوم ${WEEKDAYS[d.weekday]}`}</small>
+                <strong>{t(d.name)}</strong>
               </span>
-              <b>{minutes(d)}<small> دقيقة</small></b>
+              <b>{minutes(d)}<small>{' '}{t('دقيقة')}</small></b>
             </li>
           ))}
         </ol>
       </section>
       <section>
         <div class="why">
-          <p class="hand">ليه عملتهولك كده؟</p>
+          <p class="hand">{t('ليه عملتهولك كده؟')}</p>
           <ul>{reasons(profile, plan).map((r) => <li key={r}><Icon name="check" />{r}</li>)}</ul>
         </div>
       </section>
       <section>
-        <h2>رحلة الـ 12 أسبوع</h2>
+        <h2>{t('رحلة الـ 12 أسبوع')}</h2>
         <ol class="phases">
           {PHASES.map((f) => (
             <li key={f.from} style={{ '--weeks': f.to - f.from + 1 }}>
@@ -274,16 +277,16 @@ export function Ready() {
       </section>
       {profile.weekdays && (
         <section class="remind">
-          <h2>أفكرك <mark>إمتى؟</mark></h2>
+          <h2>{t('أفكرك')}{' '}<mark>{t('إمتى؟')}</mark></h2>
           <div>
-            <input type="time" aria-label="ساعة التمرين" value={profile.time ?? '19:00'} onChange={(e) => e.currentTarget.value && set({ profile: { ...profile, time: e.currentTarget.value } })} />
-            <button class="ghost" onClick={() => remind(profile.weekdays!, profile.time ?? '19:00').then(setNote, () => setNote('التذكير ما اتظبطش. جرب تاني من الإعدادات.'))}>فكرني</button>
+            <input type="time" aria-label={t('ساعة التمرين')} value={profile.time ?? '19:00'} onChange={(e) => e.currentTarget.value && set({ profile: { ...profile, time: e.currentTarget.value } })} />
+            <button class="ghost" onClick={() => remind(profile.weekdays!, profile.time ?? '19:00').then(setNote, () => setNote(t('التذكير ما اتظبطش. جرب تاني من الإعدادات.')))}>{t('فكرني')}</button>
           </div>
           {note && <p class="note" role="status">{note}</p>}
         </section>
       )}
       <button class="main" onClick={() => home('forward')}>
-        ادخل على أول تمرينة
+        {t('ادخل على أول تمرينة')}
         <Icon name="next" />
       </button>
     </main>

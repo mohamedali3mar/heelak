@@ -20,8 +20,13 @@ import { Spin } from './Spin'
 import { get, keepCopy, saved, set, useStore } from './store'
 import { art, base, calm, Icon } from './ui'
 import { Workout } from './Workout'
+import { english, t } from './lang'
 
-const TABS = [['', 'today', 'النهارده'], ['library', 'list', 'التمارين'], ['progress', 'chart', 'تقدمك'], ['settings', 'gear', 'ظبط']]
+document.documentElement.lang = english ? 'en' : 'ar-EG'
+document.documentElement.dir = english ? 'ltr' : 'rtl'
+if (english) document.title = 'Heelak: your free gym coach'
+
+const TABS = [['', 'today', t('النهارده|tab')], ['library', 'list', t('التمارين')], ['progress', 'chart', t('تقدمك')], ['settings', 'gear', t('ظبط|tab')]]
 
 let row: Element | null = null
 addEventListener('click', (e) => (row = (e.target as Element).closest?.('a.row')), true)
@@ -76,7 +81,7 @@ function App() {
   if (page === 'setup') return <Setup at={Number(id)} />
   if (page === 'ready') return <Ready />
   if (!state.profile && !['library', 'exercise', 'settings', 'dare'].includes(page)) return <Welcome />
-  if (failed) return <main class="page plain"><h1>التطبيق ما اتحملش</h1><p>اتأكد من النت.</p><button class="main" onClick={load}>جرب تاني</button></main>
+  if (failed) return <main class="page plain"><h1>{t('التطبيق ما اتحملش')}</h1><p>{t('اتأكد من النت.')}</p><button class="main" onClick={load}>{t('جرب تاني')}</button></main>
   if (!books) return <main class="page plain" aria-busy="true" />
   if (page === 'workout') return <Workout {...books} />
   if (page === 'dare') return <Dare key={path} {...books} id={id} reps={extra} />
@@ -88,8 +93,8 @@ function App() {
         : page === 'progress' ? <Progress {...books} />
         : page === 'settings' ? <Settings />
         : <Home key={state.planStart} {...books} />}
-      {!saved && <p class="warn" role="alert">المتصفح مش بيحفظ بياناتك. افتح التطبيق من نافذة عادية مش خاصة.</p>}
-      <nav class={`tabs ${state.plan.length ? 'with-plate' : ''}`} aria-label="القايمة" style={{ '--at': at }}>
+      {!saved && <p class="warn" role="alert">{t('المتصفح مش بيحفظ بياناتك. افتح التطبيق من نافذة عادية مش خاصة.')}</p>}
+      <nav class={`tabs ${state.plan.length ? 'with-plate' : ''}`} aria-label={t('القايمة')} style={{ '--at': at }}>
         {state.plan.length > 0 && <PlateButton busy={Boolean(state.active)} onClick={train} />}
         {TABS.map(([to, icon, name]) => (
           <a key={to} href={`#/${to}`} onClick={(e) => { e.preventDefault(); if (page !== to) tab(`/${to}`) }} aria-current={page === to || (page === 'exercise' && to === 'library') ? 'page' : undefined}>
@@ -105,7 +110,7 @@ function App() {
 // Setting everything first in a font of the system and then again takes a slow phone seconds, so the page waits a moment for its own.
 // Meanwhile the picture of the first visit is on its way.
 if (!get().plan.length && innerWidth < 960) new Image().src = art('hero')
-const fonts = Promise.all(['800 1em "Alexandria Variable"', '400 1em "IBM Plex Sans Arabic"', '600 1em "IBM Plex Sans Arabic"'].map((f) => document.fonts.load(f, 'حيلك')))
+const fonts = Promise.all(['800 1em "Alexandria Variable"', '400 1em "IBM Plex Sans Arabic"', '600 1em "IBM Plex Sans Arabic"'].map((f) => document.fonts.load(f, english ? 'Heelak' : 'حيلك')))
 const copy = native() ? keepCopy().catch(() => {}) : null
 void Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() => copy).then(() => render(<App />, document.getElementById('app')!))
 // The app carries all its files, so it needs no service worker.

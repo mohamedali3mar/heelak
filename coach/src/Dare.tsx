@@ -5,6 +5,7 @@ import { back } from './nav'
 import { tick, whistle, wakeSound } from './sound'
 import { set, useStore } from './store'
 import { count, Count, Icon, Plate, REPS, Said, Thumb } from './ui'
+import { t } from './lang'
 
 const DARES = ['push-up', 'bodyweight-squat', 'crunches']
 const TIME = 60
@@ -61,11 +62,11 @@ export function Dare({ byId, id, reps }: { byId: Map<string, Exercise>; id?: str
   const left = Math.max(0, Math.ceil((end - now) / 1000))
   const send = async () => {
     const url = `${native() ? SITE : location.origin + location.pathname}#/dare/${move}/${n}`
-    const text = `عملت ${count(n, REPS)} ${exercise.ar} في دقيقة. تقدر تكسرها؟`
+    const text = t`عملت ${count(n, REPS)} ${exercise.name} في دقيقة. تقدر تكسرها؟`
     try {
-      if (!(await shareText(text, url))) setNote('اللينك اتنسخ. ابعته لصاحبك.')
+      if (!(await shareText(text, url))) setNote(t('اللينك اتنسخ. ابعته لصاحبك.'))
     } catch {
-      setNote('المشاركة ما نفعتش على الجهاز ده.')
+      setNote(t('المشاركة ما نفعتش على الجهاز ده.'))
     }
   }
 
@@ -73,15 +74,15 @@ export function Dare({ byId, id, reps }: { byId: Map<string, Exercise>; id?: str
     return (
       <main class="dare running">
         <header class="bar">
-          <button class="icon" aria-label="وقف التحدي" onClick={() => setPhase('pick')}><Icon name="close" /></button>
-          <span class="tag">{exercise.ar}{goal ? ` · اكسر ${goal}` : ''}</span>
+          <button class="icon" aria-label={t('وقف التحدي')} onClick={() => setPhase('pick')}><Icon name="close" /></button>
+          <span class="tag">{exercise.name}{goal ? t` · اكسر ${goal}` : ''}</span>
         </header>
-        <button class="tapper" disabled={phase === 'ready'} aria-label="دوس مع كل عدة" onPointerDown={() => { setN((x) => x + 1); buzz(12) }} onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) setN((x) => x + 1) }}>
-          <Plate share={phase === 'ready' ? 1 : left / TIME} label="الوقت اللي فاضل">
+        <button class="tapper" disabled={phase === 'ready'} aria-label={t('دوس مع كل عدة')} onPointerDown={() => { setN((x) => x + 1); buzz(12) }} onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) setN((x) => x + 1) }}>
+          <Plate share={phase === 'ready' ? 1 : left / TIME} label={t('الوقت اللي فاضل')}>
             <b key={phase === 'ready' ? `r${left}` : n} class="num hit">{phase === 'ready' ? left || 1 : n}</b>
           </Plate>
-          <strong class="num" role="timer">{phase === 'ready' ? 'استعد' : `0:${String(left).padStart(2, '0')}`}</strong>
-          <span>{phase === 'ready' ? 'هتبدأ مع الصفارة' : 'دوس في أي حتة مع كل عدة'}</span>
+          <strong class="num" role="timer">{phase === 'ready' ? t('استعد') : `0:${String(left).padStart(2, '0')}`}</strong>
+          <span>{phase === 'ready' ? t('هتبدأ مع الصفارة') : t('دوس في أي حتة مع كل عدة')}</span>
         </button>
       </main>
     )
@@ -90,14 +91,14 @@ export function Dare({ byId, id, reps }: { byId: Map<string, Exercise>; id?: str
     const won = goal > 0 && n > goal
     return (
       <main class="dare over">
-        <h1>{goal ? (won ? <>كسرته <mark>يا وحش!</mark></> : n === goal ? <>تعادل.. <mark>لسه بدري</mark></> : <>قربت <mark>جرب تاني</mark></>) : record ? <>رقمك <mark>الجديد!</mark></> : <>عاش <mark>يا بطل</mark></>}</h1>
-        <Plate share={goal ? Math.min(1, n / goal) : 1} label={`عملت ${n}`}><b class="num"><Count to={n} /></b></Plate>
-        <p>{exercise.ar} في دقيقة{goal ? `، ورقم صاحبك ${goal}` : best ? `، وأحسن رقم ليك ${Math.max(best, n)}` : ''}</p>
+        <h1>{goal ? (won ? <>{t('كسرته')}{' '}<mark>{t('يا وحش!')}</mark></> : n === goal ? <>{t('تعادل..')}{' '}<mark>{t('لسه بدري')}</mark></> : <>{t('قربت')}{' '}<mark>{t('جرب تاني')}</mark></>) : record ? <>{t('رقمك')}{' '}<mark>{t('الجديد!')}</mark></> : <>{t('عاش')}{' '}<mark>{t('يا بطل')}</mark></>}</h1>
+        <Plate share={goal ? Math.min(1, n / goal) : 1} label={t`عملت ${n}`}><b class="num"><Count to={n} /></b></Plate>
+        <p>{exercise.name}{' '}{t('في دقيقة')}{goal ? t`، ورقم صاحبك ${goal}` : best ? t`، وأحسن رقم ليك ${Math.max(best, n)}` : ''}</p>
         {note && <p class="note" role="status">{note}</p>}
-        <button class="main" disabled={!n} onClick={send}><Icon name="share" />تحدى صاحبك</button>
+        <button class="main" disabled={!n} onClick={send}><Icon name="share" />{t('تحدى صاحبك')}</button>
         <div class="two">
-          <button class="ghost" onClick={() => back()}>كفاية</button>
-          <button class="ghost" onClick={begin}>جرب تاني</button>
+          <button class="ghost" onClick={() => back()}>{t('كفاية')}</button>
+          <button class="ghost" onClick={begin}>{t('جرب تاني')}</button>
         </div>
       </main>
     )
@@ -105,21 +106,21 @@ export function Dare({ byId, id, reps }: { byId: Map<string, Exercise>; id?: str
   return (
     <main class="dare">
       <header class="bar">
-        <button class="icon" aria-label="رجوع" onClick={() => back()}><Icon name="back" /></button>
-        <span class="tag">60 ثانية</span>
+        <button class="icon" aria-label={t('رجوع')} onClick={() => back()}><Icon name="back" /></button>
+        <span class="tag">{t('60 ثانية')}</span>
       </header>
-      <h1>{goal ? <>صاحبك عمل <mark>{goal}</mark></> : <>تحدي <mark>الدقيقة</mark></>}</h1>
-      <div class="moves" role="group" aria-label="التمرين">
+      <h1>{goal ? <>{t('صاحبك عمل')}{' '}<mark>{goal}</mark></> : <>{t('تحدي')}{' '}<mark>{t('الدقيقة')}</mark></>}</h1>
+      <div class="moves" role="group" aria-label={t('التمرين')}>
         {DARES.map((d) => (
           <button key={d} aria-pressed={d === move} onClick={() => setMove(d)}>
             <Thumb id={d} sex={profile?.sex ?? 'male'} />
-            <strong>{byId.get(d)!.ar}</strong>
-            <small>{dares[d] ? `رقمك ${dares[d]}` : 'لسه ما جربتش'}</small>
+            <strong>{byId.get(d)!.name}</strong>
+            <small>{dares[d] ? t`رقمك ${dares[d]}` : t('لسه ما جربتش')}</small>
           </button>
         ))}
       </div>
-      <Said>{move === 'push-up' ? 'حط الموبايل على الأرض تحت وشك، ومع كل نزلة المسه بمناخيرك.' : 'امسك الموبايل، ومع كل عدة كاملة دوس على الشاشة.'} لو حسيت بوجع وقف على طول.</Said>
-      <button class="main" onClick={begin}>أنا جاهز<Icon name="play" /></button>
+      <Said>{move === 'push-up' ? t('حط الموبايل على الأرض تحت وشك، ومع كل نزلة المسه بمناخيرك.') : t('امسك الموبايل، ومع كل عدة كاملة دوس على الشاشة.')}{' '}{t('لو حسيت بوجع وقف على طول.')}</Said>
+      <button class="main" onClick={begin}>{t('أنا جاهز')}<Icon name="play" /></button>
     </main>
   )
 }

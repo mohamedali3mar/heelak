@@ -24,6 +24,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin) return
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length)
   if (request.mode === 'navigate') {
+    // The pages about the app are not the app.
+    if (/^(about|privacy)\b/.test(path)) return
     // A new version wins, but a slow gym network must not hold the app up.
     event.respondWith(first(fetch(request), saved('./')))
   } else if (/^(data|thumbs|muscles|art|assets)\//.test(path)) {

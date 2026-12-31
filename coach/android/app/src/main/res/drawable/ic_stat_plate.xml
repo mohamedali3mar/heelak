@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A plate, for the reminders. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFF" android:fillType="evenOdd" android:pathData="M12,1a11,11 0 1,0 0,22a11,11 0 1,0 0,-22zM12,4a8,8 0 1,1 0,16a8,8 0 1,1 0,-16zM12,6a6,6 0 1,0 0,12a6,6 0 1,0 0,-12zM12,9.5a2.5,2.5 0 1,1 0,5a2.5,2.5 0 1,1 0,-5z"/>
+<!-- The logo in one color, for the reminders. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="1500" android:viewportHeight="1500">
+    <group android:translateX="-240" android:translateY="-269">
+        <path android:fillColor="#FFF" android:pathData="M437 562L545 392Q583 332 655 332H1582L1516 553Q1508 575 1484 576C1260 586 1000 606 790 711A448 448 0 1 0 1300 790C1470 850 1583 985 1583 1112A593 593 0 1 1 840 538Z"/>
+        <path android:fillColor="#FFF" android:fillType="evenOdd" android:pathData="M990,709a403,403 0 1,0 0.1,0zM990,960a152,152 0 1,1 -0.1,0z"/>
+    </group>
 </vector>

@@ -22,8 +22,8 @@ const profiles = (['muscle', 'strength', 'fitness'] as const).flatMap((goal) =>
 describe('catalog', () => {
   it('has an Arabic name for every exercise', () => {
     expect(all).toHaveLength(JSON.parse(readFileSync(new URL('data/catalog.json', root), 'utf8')).length)
-    for (const e of all) expect(e.ar, e.id).toMatch(/[\u0600-\u06ff]/)
-    expect(new Set(all.map((e) => e.ar)).size).toBe(all.length)
+    for (const e of all) expect(e.name, e.id).toMatch(/[\u0600-\u06ff]/)
+    expect(new Set(all.map((e) => e.name)).size).toBe(all.length)
   })
   it('finds with other spellings and in English', () => {
     expect(find(all, 'أرنولد')[0].id).toBe('arnold-press')

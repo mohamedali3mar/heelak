@@ -61,7 +61,7 @@ h2 .dim { font: 400 0.9375rem/1.5 'IBM Plex Sans Arabic', sans-serif; }
 .two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 0.6rem; }
 .two > * { padding-inline: 0.75rem; }
 .icon { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--white); }
-.logo { width: 6.75rem; height: auto; }
+.logo { width: 8rem; height: auto; }
 picture { display: contents; }
 source { display: none; }
 .tag { padding: 0.4rem 0.9rem; border-radius: 2rem; background: rgb(7 36 37 / 0.72); color: #fff; font-size: 0.875rem; font-weight: 600; }
@@ -105,7 +105,8 @@ source { display: none; }
 .welcome { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 100dvh; padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(1rem + env(safe-area-inset-bottom)); background: var(--deep); color: #fff; overflow: hidden; }
 .welcome::after, .cover::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(7 36 37 / 0.9) 55%, var(--deep)); }
 .welcome .words, .cover .words, .cover header, .welcome .logo { z-index: 1; }
-.welcome .logo { position: relative; width: 7.75rem; }
+.welcome .logo { position: relative; width: 9.5rem; }
+.tongue { position: absolute; z-index: 2; inset-inline-start: 1.25rem; top: calc(4.6rem + env(safe-area-inset-top)); min-height: 2.75rem; padding: 0 1rem; border-radius: 2rem; background: rgb(7 36 37 / 0.65); color: #fff; font-weight: 600; font-size: 0.9375rem; }
 .welcome h1 { font-size: clamp(2.6rem, 12.5vw, 4.5rem); }
 .welcome p { font-size: 1.125rem; max-width: 26rem; }
 .sticker { position: absolute; z-index: 1; inset-inline-end: 1.25rem; top: calc(1rem + env(safe-area-inset-top)); display: grid; place-content: center; text-align: center; width: 6.2rem; height: 6.2rem; background: var(--yellow); color: var(--ink); font-size: 0.75rem; font-weight: 600; line-height: 1.3; transform: rotate(-9deg); clip-path: polygon(50% 0, 60% 8%, 72% 4%, 78% 15%, 91% 16%, 91% 29%, 100% 38%, 94% 50%, 100% 62%, 91% 71%, 91% 84%, 78% 85%, 72% 96%, 60% 92%, 50% 100%, 40% 92%, 28% 96%, 22% 85%, 9% 84%, 9% 71%, 0 62%, 6% 50%, 0 38%, 9% 29%, 9% 16%, 22% 15%, 28% 4%, 40% 8%); }
@@ -535,7 +536,7 @@ p.line, div.line { cursor: auto; }
 .mapcard span b i { font: 600 0.9375rem 'IBM Plex Sans Arabic', sans-serif; color: #fff; }
 .mapcard.big { grid-template-columns: 1fr; padding: 1.5rem 1rem; }
 .mapcard.big .bodymap { max-width: 24rem; width: 100%; margin-inline: auto; }
-.bodymap { display: grid; grid-template-columns: 1fr 1fr; }
+.bodymap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; min-width: 0; }
 .bodymap > div { position: relative; aspect-ratio: 0.52; margin-inline: -9%; }
 .bodymap img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bodymap .lit { opacity: var(--lit); filter: saturate(1.35) drop-shadow(0 0 0.5rem #ff4b3399); animation: glow 0.9s calc(0.2s + var(--i) * 0.14s) ease-out backwards; }
@@ -612,7 +613,7 @@ p.line, div.line { cursor: auto; }
 .paper dl { padding: 0.6rem 0; }
 .paper dl div { display: flex; justify-content: space-between; align-items: baseline; }
 .paper dd { font-weight: 600; }
-.paper .sum { font: 850 1.625rem/1.6 var(--head); }
+.paper .sum { gap: 0.5rem; font: 850 clamp(1.25rem, 6vw, 1.625rem)/1.6 var(--head); white-space: nowrap; }
 .paper .sum dd { font-weight: 850; }
 .paper .code { display: block; height: 2.6rem; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, #0000 2px 5px, var(--ink) 5px 9px, #0000 9px 11px, var(--ink) 11px 12px, #0000 12px 17px); }
 .paper p { padding-top: 0.5rem; text-align: center; font-size: 0.875rem; }
@@ -738,3 +739,37 @@ h1 mark { background: linear-gradient(var(--yellow), var(--yellow)) right / 100%
   .sheet { margin: auto; border-radius: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::view-transition-old(*), ::view-transition-new(*) { transition: none !important; animation: none !important; } }
+
+/* English reads the other way. Pictures with a free side for the words are turned over. */
+[dir='ltr'] {
+  .hand { transform-origin: left; }
+  .lines img, .empty img, .welcome .back, .cover.resting .back { scale: -1 1; }
+  .lines button::after { background: linear-gradient(to right, #072425e6 8%, #07242500 62%); }
+  .parts.options img { object-position: right bottom; }
+  .thing img { mask: linear-gradient(to left, #000 55%, transparent); }
+  .tabs::before { transform: translateX(calc(var(--at) * 100%)); }
+  .meter b { transform-origin: left; }
+  .mapcard > span, .mapcard span b { direction: ltr; }
+  .mapcard { grid-template-columns: 1.5fr 1fr; }
+  .mapcard.big { grid-template-columns: 1fr; }
+  .mapcard strong { font-size: 1.25rem; }
+  .parts.options img { width: 52%; }
+  .stepper > div { direction: rtl; }
+  .stepper input { direction: ltr; }
+  .finish h1 { font-size: clamp(1.75rem, 8.4vw, 4rem); }
+  .wheel text { font-size: 6.2px; }
+  .welcome h1 { font-size: clamp(2rem, 9vw, 4.25rem); }
+  .paper li { grid-template-columns: 1fr auto 5.5rem; }
+  .paper li b { text-align: right; }
+  .mapcard span b { font-size: 1.75rem; }
+  h1 mark { background-position: left; }
+  &[data-way='forward'] { --from: 3.5rem; --gone: -1.5rem; }
+  &[data-way='back'] { --from: -3.5rem; --gone: 1.5rem; }
+}
+@media (min-width: 60rem) {
+  [dir='ltr'] .cover .back { mask: linear-gradient(to right, transparent, #000 35%); }
+  [dir='ltr'] .cover.resting .back { mask: none; }
+}
+
+/* The color of the first screen of the phone, until there is something to show. */
+#app:empty { height: 100dvh; background: var(--petrol); }

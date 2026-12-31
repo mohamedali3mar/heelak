@@ -8,6 +8,7 @@ import { loadPlayer } from './Stage'
 import { BodyMap, WeekBar } from './shapes'
 import { set, useStore } from './store'
 import { art, base, Count, count, doseText, Icon, Logo, MOVES_, Row, Said, scene, unit, WEEKS_, KILOS } from './ui'
+import { t } from './lang'
 
 export function Home({ byId }: { byId: Map<string, Exercise> }) {
   const state = useStore()
@@ -47,7 +48,7 @@ export function Home({ byId }: { byId: Map<string, Exercise> }) {
   const rest = !active && !more && !train
   const items = active ? active.entries : adjust(shown.items, mood)
   const picture = rest ? 'rest' : scene(active ?? shown)
-  const lazy = muscleWeek(sessionsInWeek(sessions, now), byId).filter((m) => !m.sets).map((m) => m.name)
+  const lazy = muscleWeek(sessionsInWeek(sessions, now), byId).filter((m) => !m.sets).map((m) => t(m.name))
   const kg = lifted(sessions, byId)
   const { passed, next, left } = journey(kg)
 
@@ -57,28 +58,28 @@ export function Home({ byId }: { byId: Map<string, Exercise> }) {
         <img key={picture} class="back" src={art(picture)} alt="" />
         <header>
           <Logo />
-          <span class="tag">أسبوع {week} من {WEEKS}{isEasyWeek(week) ? ' · خفيف' : ''}</span>
+          <span class="tag">{t('أسبوع|tag')}{' '}{week}{' '}{t('من')}{' '}{WEEKS}{isEasyWeek(week) ? t(' · خفيف') : ''}</span>
         </header>
         <div class="words">
           {rest ? (
             <>
-              <h1>{done >= profile.days ? <>قفلت <mark>الأسبوع</mark></> : trained ? <>خد <mark>راحتك</mark></> : <>النهارده <mark>راحة</mark></>}</h1>
-              <p>{nextWeekday !== null && <><b>ميعادنا الجاي يوم {WEEKDAYS[nextWeekday]}.</b> </>}العضلة بتكبر وإنت مرتاح.</p>
-              <button class="ghost" onClick={() => setMore(true)}>{trained ? 'لأ، عاوز تمرينة كمان' : 'لأ، عاوز أتمرن النهارده'}</button>
+              <h1>{done >= profile.days ? <>{t('قفلت')}{' '}<mark>{t('الأسبوع')}</mark></> : trained ? <>{t('خد')}{' '}<mark>{t('راحتك')}</mark></> : <>{t('النهارده')}{' '}<mark>{t('راحة')}</mark></>}</h1>
+              <p>{nextWeekday !== null && <><b>{t('ميعادنا الجاي يوم')}{' '}{WEEKDAYS[nextWeekday]}.</b> </>}{t('العضلة بتكبر وإنت مرتاح.')}</p>
+              <button class="ghost" onClick={() => setMore(true)}>{trained ? t('لأ، عاوز تمرينة كمان') : t('لأ، عاوز أتمرن النهارده')}</button>
             </>
           ) : (
             <>
-              <h1>{active ? active.name : shown.name}</h1>
-              <p>{count(items.length, MOVES_)} · حوالي {minutes({ name: '', items })} دقيقة{missed && !active ? '. فاتك ميعاد، وده مكانه' : ''}</p>
+              <h1>{t(active ? active.name : shown.name)}</h1>
+              <p>{count(items.length, MOVES_)}{' '}{t('· حوالي')}{' '}{minutes({ name: '', items })}{' '}{t('دقيقة')}{missed && !active ? t('. فاتك ميعاد، وده مكانه') : ''}</p>
               {!active && (
-                <div class="mood" role="group" aria-label="جسمك عامل إيه النهارده؟">
-                  <span>جسمك عامل إيه؟</span>
+                <div class="mood" role="group" aria-label={t('جسمك عامل إيه النهارده؟')}>
+                  <span>{t('جسمك عامل إيه؟')}</span>
                   {MOODS.map((m) => <button key={m.value} aria-pressed={mood === m.value} onClick={() => setMood(m.value)}>{m.name}</button>)}
                   <small role="status">{MOODS.find((m) => m.value === mood)!.said}</small>
                 </div>
               )}
               <button class="main" onClick={start}>
-                {active ? 'كمل التمرينة' : 'ابدأ التمرينة'}
+                {active ? t('كمل التمرينة') : t('ابدأ التمرينة')}
                 <Icon name="play" />
               </button>
             </>
@@ -88,50 +89,50 @@ export function Home({ byId }: { byId: Map<string, Exercise> }) {
 
       <div class="page">
         <WeekBar days={weekDays(state, now)} done={done} wanted={profile.days} />
-        <Said>{over ? 'خلصت الـ 12 أسبوع! اعمل برنامج جديد من الإعدادات عشان جسمك ياخد تحدي مختلف.' : message(state, now)}</Said>
+        <Said>{over ? t('خلصت الـ 12 أسبوع! اعمل برنامج جديد من الإعدادات عشان جسمك ياخد تحدي مختلف.') : message(state, now)}</Said>
 
         <a class="mapcard" href="#/progress">
           <BodyMap muscles={muscleWeek(sessionsInWeek(sessions, now), byId)} sex={profile.sex} />
           <span>
-            <strong>{sessions.length ? 'جسمك دلوقتي' : 'نوّر جسمك'}</strong>
-            <small>{lazy.length === 7 ? 'كل عضلة تشتغل بتنور هنا' : lazy.length ? `لسه مطفي: ${lazy.slice(0, 3).join('، ')}` : 'منور كله. عاش!'}</small>
-            {row > 0 && <b class="num"><Count to={row} /><i> {unit(row, WEEKS_)} ورا بعض</i></b>}
+            <strong>{sessions.length ? t('جسمك دلوقتي') : t('نوّر جسمك')}</strong>
+            <small>{lazy.length === 7 ? t('كل عضلة تشتغل بتنور هنا') : lazy.length ? t`لسه مطفي: ${lazy.slice(0, 3).join(t('، '))}` : t('منور كله. عاش!')}</small>
+            {row > 0 && <b class="num"><Count to={row} /><i> {unit(row, WEEKS_)}{' '}{t('ورا بعض')}</i></b>}
           </span>
         </a>
 
         <section class="extras">
           <a class="wheelcard" href="#/spin">
             <span>
-              <strong>لف الطارة</strong>
-              <small>مش عارف تلعب إيه؟ 3 تمارين على السريع</small>
+              <strong>{t('لف الطارة')}</strong>
+              <small>{t('مش عارف تلعب إيه؟ 3 تمارين على السريع')}</small>
             </span>
             <i aria-hidden="true" />
           </a>
           <a class="darecard" href="#/dare">
             <span>
-              <strong>تحدي الدقيقة</strong>
-              <small>اعمل رقم، وابعته لصاحبك يكسره</small>
+              <strong>{t('تحدي الدقيقة')}</strong>
+              <small>{t('اعمل رقم، وابعته لصاحبك يكسره')}</small>
             </span>
             <b class="num" aria-hidden="true">60</b>
           </a>
           <a class="thing" href="#/progress">
             <img src={art(`thing-${(next ?? passed!).picture}`)} alt="" loading="lazy" />
             <span>
-              <strong>{next ? `فاضلك ${count(left, KILOS)}` : 'شلت كل حاجة'}</strong>
-              <small>{next ? `وتبقى رفعت وزن ${next.name}` : `حتى ${passed!.name}`}</small>
+              <strong>{next ? t`فاضلك ${count(left, KILOS)}` : t('شلت كل حاجة')}</strong>
+              <small>{next ? t`وتبقى رفعت وزن ${next.name}` : t`حتى ${passed!.name}`}</small>
             </span>
           </a>
         </section>
 
         <section>
-          <h2>أيام برنامجك</h2>
-          <div class="scenes" role="group" aria-label="أيام البرنامج">
+          <h2>{t('أيام برنامجك')}</h2>
+          <div class="scenes" role="group" aria-label={t('أيام البرنامج')}>
             {plan.map((d, i) => (
               <button key={i} aria-pressed={i === (active ? active.day : day)} disabled={Boolean(active) && i !== active!.day} onClick={() => { setDay(i); setMore(true) }}>
                 <img src={art(scene(d))} alt="" loading="lazy" />
                 <span>
-                  <strong>{d.name}</strong>
-                  <small>{minutes(d)} دقيقة</small>
+                  <strong>{t(d.name)}</strong>
+                  <small>{minutes(d)}{' '}{t('دقيقة')}</small>
                 </span>
               </button>
             ))}
@@ -139,7 +140,7 @@ export function Home({ byId }: { byId: Map<string, Exercise> }) {
         </section>
 
         <section>
-          <h2>{active ? active.name : shown.name}: <span class="dim">{count(items.length, MOVES_)}</span></h2>
+          <h2>{t(active ? active.name : shown.name)}: <span class="dim">{count(items.length, MOVES_)}</span></h2>
           <div class="rows">
             {items.map((i, n) => byId.get(i.exercise) && (
               <Row key={i.slot} order={n + 1} exercise={byId.get(i.exercise)!} sex={profile.sex} note={doseText(i)} href={`#/exercise/${i.exercise}`} />
@@ -149,13 +150,13 @@ export function Home({ byId }: { byId: Map<string, Exercise> }) {
 
         {!sessions.length && (
           <section class="firstday">
-            <h2>أول يوم ليك <mark>في الجيم؟</mark></h2>
+            <h2>{t('أول يوم ليك')}{' '}<mark>{t('في الجيم؟')}</mark></h2>
             <ol>
-              <li><b>خد معاك</b> مية وفوطة وكوتشي نعله ثابت.</li>
-              <li><b>لف لفة</b> في المكان واعرف الدمبل والأجهزة فين.</li>
-              <li><b>اسأل</b> حد من الموظفين يظبطلك كرسي الجهاز. ده طبيعي جدًا.</li>
-              <li><b>الجهاز مشغول؟</b> دوس "بدل التمرين" وهجيبلك واحد لنفس العضلة.</li>
-              <li><b>شد العضل</b> بعد يوم أو اتنين عادي. وجع حاد أو في المفصل معناه وقف.</li>
+              <li><b>{t('خد معاك')}</b>{' '}{t('مية وفوطة وكوتشي نعله ثابت.')}</li>
+              <li><b>{t('لف لفة')}</b>{' '}{t('في المكان واعرف الدمبل والأجهزة فين.')}</li>
+              <li><b>{t('اسأل')}</b>{' '}{t('حد من الموظفين يظبطلك كرسي الجهاز. ده طبيعي جدًا.')}</li>
+              <li><b>{t('الجهاز مشغول؟')}</b>{' '}{t('دوس "بدل التمرين" وهجيبلك واحد لنفس العضلة.')}</li>
+              <li><b>{t('شد العضل')}</b>{' '}{t('بعد يوم أو اتنين عادي. وجع حاد أو في المفصل معناه وقف.')}</li>
             </ol>
           </section>
         )}

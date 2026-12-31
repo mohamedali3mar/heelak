@@ -1,13 +1,14 @@
 import type { Exercise } from './catalog'
 import { daysBetween, records, streak, type Session } from './coach'
 import { options, type Item, type Profile, type Slot } from './programs'
+import { t } from './lang'
 
 /** How the person feels today changes the workout, not the plan. */
 export type Mood = 'good' | 'tired' | 'hurry'
 export const MOODS: { value: Mood; name: string; said: string }[] = [
-  { value: 'good', name: 'تمام', said: '' },
-  { value: 'tired', name: 'تعبان', said: 'نفس الأوزان ومجموعة أقل في كل تمرين' },
-  { value: 'hurry', name: 'مستعجل', said: 'أهم التمارين بس، وراحة أقصر' },
+  { value: 'good', name: t('تمام'), said: '' },
+  { value: 'tired', name: t('تعبان'), said: t('نفس الأوزان ومجموعة أقل في كل تمرين') },
+  { value: 'hurry', name: t('مستعجل'), said: t('أهم التمارين بس، وراحة أقصر') },
 ]
 export function adjust<T extends Item>(items: T[], mood: Mood): T[] {
   if (mood === 'tired') return items.map((i) => ({ ...i, sets: Math.max(2, i.sets - 1) }))
@@ -18,12 +19,12 @@ export function adjust<T extends Item>(items: T[], mood: Mood): T[] {
 
 /** The wheel: short sessions for one part of the body. */
 export const SPINS: { name: string; day: string; slots: Slot[] }[] = [
-  { name: 'صدر', day: 'دفع سريع: صدر', slots: ['push', 'incline', 'triceps'] },
-  { name: 'رجل', day: 'رجل سريعة', slots: ['squat', 'lunge', 'calf'] },
-  { name: 'ضهر', day: 'سحب سريع: ضهر', slots: ['pull', 'row', 'biceps'] },
-  { name: 'بطن', day: 'بطن سريعة', slots: ['core', 'corehold', 'hinge'] },
-  { name: 'كتف', day: 'علوي سريع: كتف', slots: ['press', 'lateral', 'rear'] },
-  { name: 'مؤخرة', day: 'سفلي سريع: مؤخرة', slots: ['hinge', 'glute', 'lunge'] },
+  { name: t('صدر'), day: 'دفع سريع: صدر', slots: ['push', 'incline', 'triceps'] },
+  { name: t('رجل'), day: 'رجل سريعة', slots: ['squat', 'lunge', 'calf'] },
+  { name: t('ضهر'), day: 'سحب سريع: ضهر', slots: ['pull', 'row', 'biceps'] },
+  { name: t('بطن'), day: 'بطن سريعة', slots: ['core', 'corehold', 'hinge'] },
+  { name: t('كتف'), day: 'علوي سريع: كتف', slots: ['press', 'lateral', 'rear'] },
+  { name: t('مؤخرة'), day: 'سفلي سريع: مؤخرة', slots: ['hinge', 'glute', 'lunge'] },
 ]
 
 /** The parts that did not work hard today or yesterday. When all of them did, any will do. */
@@ -64,16 +65,16 @@ export function lifted(sessions: Session[], byId: Map<string, Exercise>) {
 
 /** Rough weights of well-known things, the lightest first. */
 export const THINGS: { kg: number; name: string; picture: string }[] = [
-  { kg: 27, name: 'أنبوبة بوتاجاز', picture: 'gas' },
-  { kg: 130, name: 'موتوسيكل', picture: 'moto' },
-  { kg: 350, name: 'توكتوك', picture: 'tuktuk' },
-  { kg: 600, name: 'جاموسة', picture: 'buffalo' },
-  { kg: 1000, name: 'عربية ملاكي', picture: 'car' },
-  { kg: 2500, name: 'حجر من الهرم', picture: 'stone' },
-  { kg: 5000, name: 'فيل', picture: 'elephant' },
-  { kg: 12000, name: 'أتوبيس', picture: 'bus' },
-  { kg: 41000, name: 'طيارة ركاب', picture: 'plane' },
-  { kg: 230000, name: 'مسلة فرعونية', picture: 'obelisk' },
+  { kg: 27, name: t('أنبوبة بوتاجاز'), picture: 'gas' },
+  { kg: 130, name: t('موتوسيكل'), picture: 'moto' },
+  { kg: 350, name: t('توكتوك'), picture: 'tuktuk' },
+  { kg: 600, name: t('جاموسة'), picture: 'buffalo' },
+  { kg: 1000, name: t('عربية ملاكي'), picture: 'car' },
+  { kg: 2500, name: t('حجر من الهرم'), picture: 'stone' },
+  { kg: 5000, name: t('فيل'), picture: 'elephant' },
+  { kg: 12000, name: t('أتوبيس'), picture: 'bus' },
+  { kg: 41000, name: t('طيارة ركاب'), picture: 'plane' },
+  { kg: 230000, name: t('مسلة فرعونية'), picture: 'obelisk' },
 ]
 export function journey(kg: number) {
   const at = THINGS.findLastIndex((t) => t.kg <= kg)
@@ -123,11 +124,11 @@ export function medals(sessions: Session[], kg: number): { name: string; big: st
   const n = sessions.length
   const row = sessions.reduce((most, s, i) => Math.max(most, streak(sessions.slice(0, i + 1), s.start)), 0)
   return [
-    { name: 'أول تمرينة', big: '1', got: n >= 1 },
-    { name: 'أول رقم اتكسر', big: 'PR', got: sessions.some((s, i) => records(sessions.slice(0, i), s).length > 0) },
-    { name: '10 تمارين', big: '10', got: n >= 10 },
-    { name: 'رفعت طن', big: '1T', got: kg >= 1000 },
-    { name: '4 أسابيع ورا بعض', big: '4', got: row >= 4 },
-    { name: '50 تمرينة', big: '50', got: n >= 50 },
+    { name: t('أول تمرينة'), big: '1', got: n >= 1 },
+    { name: t('أول رقم اتكسر'), big: 'PR', got: sessions.some((s, i) => records(sessions.slice(0, i), s).length > 0) },
+    { name: t('10 تمارين'), big: '10', got: n >= 10 },
+    { name: t('رفعت طن'), big: '1T', got: kg >= 1000 },
+    { name: t('4 أسابيع ورا بعض'), big: '4', got: row >= 4 },
+    { name: t('50 تمرينة'), big: '50', got: n >= 50 },
   ]
 }

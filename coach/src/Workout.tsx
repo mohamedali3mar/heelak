@@ -10,7 +10,8 @@ import { Loading, Receipt } from './shapes'
 import { shareCard } from './share'
 import { tick, wakeSound, whistle } from './sound'
 import { art, count, digits, Icon, number, Plate, range, REPS, Row, Sheet, SETS } from './ui'
-import { buzz } from './native'
+import { askToNotify, buzz, restNotice } from './native'
+import { t } from './lang'
 
 const TOOLS: Record<Place, string[]> = {
   gym: ['machine', 'cable', 'barbell', 'dumbbell', 'body', 'kettlebell', 'band'],
@@ -26,13 +27,13 @@ export function alternatives(all: Exercise[], profile: Profile, item: Item, take
   return [...new Set([...planned, ...(item.timed ? [] : same)])].filter((id) => !taken.includes(id)).slice(0, 16)
 }
 
-const ADVICE: Record<Target['advice'], (t: Target, item: Item, dumbbell: boolean) => string> = {
-  first: () => 'أول مرة: اختار وزن تقدر تعمل بيه 5 عدات زيادة عن المطلوب.',
-  body: (t, i) => (i.timed ? `حاول توصل ${t.reps} ثانية.` : `حاول توصل ${count(t.reps, REPS)} في كل مجموعة.`),
-  up: (t, _, d) => `قفلت العدات كلها. زود الوزن لـ ${number(t.weight)} كجم${d ? ' للدمبل الواحد' : ''}.`,
-  same: (t) => `نفس الوزن، وحاول توصل ${count(t.reps, REPS)}.`,
-  down: (t) => `الوزن كان تقيل مرتين ورا بعض. انزل لـ ${number(t.weight)} كجم وظبط الأداء.`,
-  back: (t) => `راجع بعد غياب. ابدأ بـ ${number(t.weight)} كجم وارجع بالراحة.`,
+const ADVICE: Record<Target['advice'], (to: Target, item: Item, dumbbell: boolean) => string> = {
+  first: () => t('أول مرة: اختار وزن تقدر تعمل بيه 5 عدات زيادة عن المطلوب.'),
+  body: (to, i) => (i.timed ? t`حاول توصل ${to.reps} ثانية.` : t`حاول توصل ${count(to.reps, REPS)} في كل مجموعة.`),
+  up: (to, _, d) => t`قفلت العدات كلها. زود الوزن لـ ${number(to.weight)} كجم${d ? t(' للدمبل الواحد') : ''}.`,
+  same: (to) => t`نفس الوزن، وحاول توصل ${count(to.reps, REPS)}.`,
+  down: (to) => t`الوزن كان تقيل مرتين ورا بعض. انزل لـ ${number(to.weight)} كجم وظبط الأداء.`,
+  back: (to) => t`راجع بعد غياب. ابدأ بـ ${number(to.weight)} كجم وارجع بالراحة.`,
 }
 
 /** Fills the screen with the plate while resting. It can be made small to see the exercise. */
@@ -58,6 +59,14 @@ function Rest({ next, tip }: { next: string; tip?: string }) {
     }, 250)
     return () => clearInterval(timer)
   }, [restUntil])
+  // With the phone in the pocket the system says that the rest is over.
+  useEffect(() => {
+    if (!restUntil) return
+    void askToNotify()
+    const turn = () => void restNotice(document.hidden ? restUntil : 0, next)
+    document.addEventListener('visibilitychange', turn)
+    return () => document.removeEventListener('visibilitychange', turn)
+  }, [restUntil, next])
   // The back button makes the timer small. The workout stays open.
   useLayer(Boolean(restUntil) && !small, () => setSmall(true))
   if (!restUntil) return null
@@ -68,25 +77,25 @@ function Rest({ next, tip }: { next: string; tip?: string }) {
   if (small) {
     return (
       <div class="rest small">
-        <button class="clock" aria-label="كبر عداد الراحة" onClick={() => setSmall(false)}>راحة <output role="timer">{clock}</output></button>
+        <button class="clock" aria-label={t('كبر عداد الراحة')} onClick={() => setSmall(false)}>{t('راحة')}{' '}<output role="timer">{clock}</output></button>
         <button onClick={longer}>+30</button>
-        <button class="go" onClick={skip}>كمل</button>
+        <button class="go" onClick={skip}>{t('كمل')}</button>
       </div>
     )
   }
   return (
     <div class={`rest ${left <= 3 ? 'last' : ''}`} style={{ '--left': left / Math.max(1, restFor) }}>
-      <button class="icon" aria-label="صغر العداد وشوف التمرين" onClick={() => setSmall(true)}><Icon name="shrink" /></button>
-      <h2>خد <mark>نفسك</mark></h2>
-      <Plate share={left / Math.max(1, restFor)} label="الراحة اللي فاضلة"><output role="timer" class="num">{clock}</output></Plate>
+      <button class="icon" aria-label={t('صغر العداد وشوف التمرين')} onClick={() => setSmall(true)}><Icon name="shrink" /></button>
+      <h2>{t('خد')}{' '}<mark>{t('نفسك')}</mark></h2>
+      <Plate share={left / Math.max(1, restFor)} label={t('الراحة اللي فاضلة')}><output role="timer" class="num">{clock}</output></Plate>
       <div class="then">
-        <small>اللي جاي</small>
+        <small>{t('اللي جاي')}</small>
         <strong>{next}</strong>
-        {tip && <p>خد بالك: {tip}</p>}
+        {tip && <p>{t('خد بالك:')}{' '}{tip}</p>}
       </div>
       <div class="two">
-        <button class="ghost" onClick={longer}>30 ثانية كمان</button>
-        <button class="main" onClick={skip}>كمل</button>
+        <button class="ghost" onClick={longer}>{t('30 ثانية كمان')}</button>
+        <button class="main" onClick={skip}>{t('كمل')}</button>
       </div>
     </div>
   )
@@ -102,7 +111,7 @@ function Stepper({ label, value, step, onChange }: { label: string; value: numbe
     <div class="stepper">
       <span>{label}</span>
       <div>
-        <button aria-label={`زود ${label}`} onClick={() => put(value + step)}>+</button>
+        <button aria-label={t`زود ${label}`} onClick={() => put(value + step)}>+</button>
         <input
           inputMode="decimal"
           aria-label={label}
@@ -115,7 +124,7 @@ function Stepper({ label, value, step, onChange }: { label: string; value: numbe
           }}
           onBlur={() => setText(null)}
         />
-        <button aria-label={`قلل ${label}`} onClick={() => put(value - step)}>−</button>
+        <button aria-label={t`قلل ${label}`} onClick={() => put(value - step)}>−</button>
       </div>
       <div
         class="ruler"
@@ -142,10 +151,10 @@ function Stepper({ label, value, step, onChange }: { label: string; value: numbe
 /** One side of the bar with its plates, the heaviest inside. */
 function Bar({ weight }: { weight: number }) {
   const load = loadBar(weight)
-  if (!load || !weight) return <p class="load"><span>البار لوحده 20 كجم.</span></p>
+  if (!load || !weight) return <p class="load"><span>{t('البار لوحده 20 كجم.')}</span></p>
   return (
     <p class="load">
-      <span>{load.plates.length ? <>كل ناحية: <b>{load.plates.map(number).join(' + ')}</b></> : 'البار فاضي'}{load.off > 0 && ` (وناقص ${number(load.off)})`}</span>
+      <span>{load.plates.length ? <>{t('كل ناحية:')}{' '}<b>{load.plates.map(number).join(' + ')}</b></> : t('البار فاضي')}{load.off > 0 && t` (وناقص ${number(load.off)})`}</span>
       <i class="rod" aria-hidden="true">
         {load.plates.map((p, i) => <i key={`${i}-${p}`} style={{ height: `${30 + p * 2.8}%`, '--i': i }} class={p >= 20 ? 'red' : p >= 10 ? 'yellow' : 'pale'} />)}
       </i>
@@ -166,13 +175,13 @@ function Sets({ entry, exercise, goal, onChange }: { entry: Entry; exercise: Exe
   }
   return (
     <>
-      <ol class="sets" aria-label="المجموعات">
+      <ol class="sets" aria-label={t('المجموعات')}>
         {Array.from({ length: Math.max(entry.sets, logs.length) }, (_, i) => (
           <li key={i} class={logs[i] ? 'done' : i === logs.length ? 'now' : ''}>
             {logs[i] ? (
               <>
-                <b>{logs[i].weight ? `${number(logs[i].weight)} كجم` : <Icon name="check" />}</b>
-                <span>{entry.timed ? `${logs[i].reps} ثانية` : count(logs[i].reps, REPS)}</span>
+                <b>{logs[i].weight ? t`${number(logs[i].weight)} كجم` : <Icon name="check" />}</b>
+                <span>{entry.timed ? t`${logs[i].reps} ثانية` : count(logs[i].reps, REPS)}</span>
               </>
             ) : (
               <><b>{i + 1}</b><span>{range(entry)}</span></>
@@ -181,13 +190,13 @@ function Sets({ entry, exercise, goal, onChange }: { entry: Entry; exercise: Exe
         ))}
       </ol>
       <div class="log">
-        {loaded && <Stepper label={exercise.equipment === 'dumbbell' ? 'كجم للدمبل' : 'كجم'} value={weight} step={step} onChange={setWeight} />}
-        <Stepper label={entry.timed ? 'ثانية' : 'عدات'} value={reps} step={entry.timed ? 5 : 1} onChange={setReps} />
+        {loaded && <Stepper label={exercise.equipment === 'dumbbell' ? t('كجم للدمبل') : t('كجم')} value={weight} step={step} onChange={setWeight} />}
+        <Stepper label={entry.timed ? t('ثانية') : t('عدات')} value={reps} step={entry.timed ? 5 : 1} onChange={setReps} />
       </div>
       {exercise.equipment === 'barbell' && !exercise.id.startsWith('ez-') && <Bar weight={weight} />}
       <button class="main" disabled={!reps} onClick={save}>
         <Icon name="check" />
-        {logs.length < entry.sets ? `سجل المجموعة ${logs.length + 1}` : 'سجل مجموعة زيادة'}
+        {logs.length < entry.sets ? t`سجل المجموعة ${logs.length + 1}` : t('سجل مجموعة زيادة')}
       </button>
       {logs.length > 0 && (
         <button class="quiet" onClick={() => {
@@ -195,7 +204,7 @@ function Sets({ entry, exercise, goal, onChange }: { entry: Entry; exercise: Exe
           setReps(last!.reps)
           onChange(logs.slice(0, -1))
         }}>
-          امسح آخر مجموعة
+          {t('امسح آخر مجموعة')}
         </button>
       )}
     </>
@@ -206,7 +215,7 @@ function Done({ session, before, days, byId }: { session: Session; before: Sessi
   const kg = lifted([session], byId)
   const old = lifted(before, byId)
   const thing = journey(old + kg).passed
-  const name = (id: string) => byId.get(id)?.ar ?? ''
+  const name = (id: string) => byId.get(id)?.name ?? ''
   const reached = thing && thing !== journey(old).passed ? thing : null
   const better = records(before, session)
   const all = get().sessions
@@ -223,28 +232,28 @@ function Done({ session, before, days, byId }: { session: Session; before: Sessi
   }
   return (
     <main class="finish">
-      <img class="back" src={art('finish')} alt="الكابتن بيضحك وبيديك كف" />
+      <img class="back" src={art('finish')} alt={t('الكابتن بيضحك وبيديك كف')} />
       <div class="confetti" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>
       <div class="words">
-        <h1>عاش <mark>يا بطل!</mark></h1>
+        <h1>{t('عاش')}{' '}<mark>{t('يا بطل!')}</mark></h1>
         <Receipt session={session} name={name} kg={kg} time={time} better={better.map((e) => name(e.exercise))} />
         {reached && (
           <div class="reached">
             <img src={art(`thing-${reached.picture}`)} alt="" />
-            <p><b>رفعت لحد دلوقتي وزن {reached.name}!</b> حوالي {number(old + kg)} كيلو من أول يوم.</p>
+            <p><b>{t('رفعت لحد دلوقتي وزن')}{' '}{reached.name}!</b>{' '}{t('حوالي')}{' '}{number(old + kg)}{' '}{t('كيلو من أول يوم.')}</p>
           </div>
         )}
         <p>
           {better.length
-            ? 'كسرت أرقامك القديمة. الأوزان الجاية اتحسبت على أساس النهارده.'
+            ? t('كسرت أرقامك القديمة. الأوزان الجاية اتحسبت على أساس النهارده.')
             : all.length === 1
-              ? 'دي أول تمرينة في سجلك. من المرة الجاية هقولك تزود إيه وإمتى.'
-              : 'المرة الجاية هتلاقي الأوزان جاهزة على أساس النهارده.'}
-          {days >= 4 ? '' : ' سيب يوم راحة قبلها.'}
+              ? t('دي أول تمرينة في سجلك. من المرة الجاية هقولك تزود إيه وإمتى.')
+              : t('المرة الجاية هتلاقي الأوزان جاهزة على أساس النهارده.')}
+          {days >= 4 ? '' : t(' سيب يوم راحة قبلها.')}
         </p>
         <div class="two">
-          <button class="ghost" disabled={state === 'busy'} onClick={share}><Icon name="share" />{state === 'failed' ? 'جرب تاني' : 'شارك'}</button>
-          <button class="main" onClick={() => home()}>تمام</button>
+          <button class="ghost" disabled={state === 'busy'} onClick={share}><Icon name="share" />{state === 'failed' ? t('جرب تاني') : t('شارك')}</button>
+          <button class="main" onClick={() => home()}>{t('تمام|end')}</button>
         </div>
       </div>
     </main>
@@ -279,8 +288,8 @@ export function Workout({ all, byId }: { all: Exercise[]; byId: Map<string, Exer
   if (!active || !entry || !exercise || !profile) {
     return (
       <main class="page plain">
-        <h1>مفيش تمرينة شغالة</h1>
-        <button class="main" onClick={() => home()}>ارجع للرئيسية</button>
+        <h1>{t('مفيش تمرينة شغالة')}</h1>
+        <button class="main" onClick={() => home()}>{t('ارجع للرئيسية')}</button>
       </main>
     )
   }
@@ -312,52 +321,52 @@ export function Workout({ all, byId }: { all: Exercise[]; byId: Map<string, Exer
 
   const setsLeft = entry.sets - entry.logs.length
   const after = active.entries[at + 1] && byId.get(active.entries[at + 1].exercise)
-  const next = setsLeft > 0 ? `${exercise.ar}، مجموعة ${entry.logs.length + 1} من ${entry.sets}` : after ? after.ar : 'آخر حاجة: اقفل التمرينة'
+  const next = setsLeft > 0 ? t`${exercise.name}، مجموعة ${entry.logs.length + 1} من ${entry.sets}` : after ? after.name : t('آخر حاجة: اقفل التمرينة')
   const tip = exercise.mistakes.length ? exercise.mistakes[entry.logs.length % exercise.mistakes.length].label : undefined
 
   return (
     <main class="workout">
       <header class="bar">
-        <button class="icon" aria-label="إنهاء التمرينة" onClick={() => setLeaving(true)}><Icon name="close" /></button>
-        <Loading parts={active.entries.map((e) => Math.min(1, e.logs.length / e.sets))} now={at} label={`تمرين ${at + 1} من ${active.entries.length}`} />
+        <button class="icon" aria-label={t('إنهاء التمرينة')} onClick={() => setLeaving(true)}><Icon name="close" /></button>
+        <Loading parts={active.entries.map((e) => Math.min(1, e.logs.length / e.sets))} now={at} label={t`تمرين ${at + 1} من ${active.entries.length}`} />
         <b class="num">{at + 1}/{active.entries.length}</b>
       </header>
       <Stage exercise={exercise} sex={profile.sex} short>
         <section class="work">
           <div class="title">
-            <h1>{exercise.ar}</h1>
-            <button class="icon" aria-label="بدل التمرين" onClick={() => setSwapping(true)}><Icon name="swap" /></button>
+            <h1>{exercise.name}</h1>
+            <button class="icon" aria-label={t('بدل التمرين')} onClick={() => setSwapping(true)}><Icon name="swap" /></button>
           </div>
           <p class="advice">
-            {at === 0 && !entry.logs.length && <b>سخن 5 دقايق الأول. </b>}
+            {at === 0 && !entry.logs.length && <b>{t('سخن 5 دقايق الأول.')}{' '}</b>}
             {ADVICE[goal.advice](goal, entry, exercise.equipment === 'dumbbell')}
           </p>
           <Sets key={`${at}-${entry.exercise}`} entry={entry} exercise={exercise} goal={goal} onChange={log} />
           <nav class="steps">
-            <button disabled={at === 0} onClick={() => set({ at: at - 1, restUntil: 0 })}><Icon name="back" />السابق</button>
+            <button disabled={at === 0} onClick={() => set({ at: at - 1, restUntil: 0 })}><Icon name="back" />{t('السابق')}</button>
             {at + 1 < active.entries.length
-              ? <button class={complete ? 'go' : ''} onClick={() => set({ at: at + 1 })}>التالي<Icon name="next" /></button>
-              : <button class={complete ? 'go' : ''} onClick={() => (open >= 0 ? setLeaving(true) : finish())}>خلصت<Icon name="check" /></button>}
+              ? <button class={complete ? 'go' : ''} onClick={() => set({ at: at + 1 })}>{t('التالي')}<Icon name="next" /></button>
+              : <button class={complete ? 'go' : ''} onClick={() => (open >= 0 ? setLeaving(true) : finish())}>{t('خلصت')}<Icon name="check" /></button>}
           </nav>
         </section>
       </Stage>
       <Rest next={next} tip={setsLeft > 0 ? tip : undefined} />
       {swapping && (
-        <Sheet title="بدل التمرين" onClose={() => setSwapping(false)}>
-          <p>{entry.logs.length ? 'المجموعات اللي سجلتها في التمرين ده هتتمسح.' : 'كلها بتشغل نفس العضلة، والاختيار بيتحفظ في برنامجك.'}</p>
+        <Sheet title={t('بدل التمرين')} onClose={() => setSwapping(false)}>
+          <p>{entry.logs.length ? t('المجموعات اللي سجلتها في التمرين ده هتتمسح.') : t('كلها بتشغل نفس العضلة، والاختيار بيتحفظ في برنامجك.')}</p>
           <div class="rows">
             {alternatives(all, profile, entry, active.entries.map((e) => e.exercise)).map((id) => byId.get(id)!).map((e) => (
-              <Row key={e.id} exercise={e} sex={profile.sex} note={e.muscles.slice(0, 2).map((m) => m.name).join('، ')} onClick={() => swap(e.id)} />
+              <Row key={e.id} exercise={e} sex={profile.sex} note={e.muscles.slice(0, 2).map((m) => t(m.name)).join(t('، '))} onClick={() => swap(e.id)} />
             ))}
           </div>
         </Sheet>
       )}
       {leaving && (
-        <Sheet title="تخلص التمرينة؟" onClose={() => setLeaving(false)}>
-          <p>{setsDone(active) ? `سجلت ${count(setsDone(active), SETS)}. اللي سجلته هيتحفظ.` : 'لسه ما سجلتش أي مجموعة، فالتمرينة مش هتتحفظ.'}</p>
-          {open >= 0 && setsDone(active) > 0 && <button class="second" onClick={() => { set({ at: open }); setLeaving(false) }}>روح للتمرين اللي لسه ما كملش</button>}
-          <button class="main" onClick={finish}>{setsDone(active) ? 'خلص واحفظ' : 'اخرج'}</button>
-          <button class="quiet" onClick={() => home()}>سيبها شغالة وارجع بعدين</button>
+        <Sheet title={t('تخلص التمرينة؟')} onClose={() => setLeaving(false)}>
+          <p>{setsDone(active) ? t`سجلت ${count(setsDone(active), SETS)}. اللي سجلته هيتحفظ.` : t('لسه ما سجلتش أي مجموعة، فالتمرينة مش هتتحفظ.')}</p>
+          {open >= 0 && setsDone(active) > 0 && <button class="second" onClick={() => { set({ at: open }); setLeaving(false) }}>{t('روح للتمرين اللي لسه ما كملش')}</button>}
+          <button class="main" onClick={finish}>{setsDone(active) ? t('خلص واحفظ') : t('اخرج')}</button>
+          <button class="quiet" onClick={() => home()}>{t('سيبها شغالة وارجع بعدين')}</button>
         </Sheet>
       )}
     </main>

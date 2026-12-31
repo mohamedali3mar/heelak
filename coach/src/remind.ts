@@ -1,5 +1,6 @@
 import { WEEKDAYS, WEEKS } from './coach'
 import { native, save } from './native'
+import { t } from './lang'
 
 const CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 const two = (n: number) => String(n).padStart(2, '0')
@@ -17,28 +18,28 @@ export function calendar(weekdays: number[], time: string, now: number) {
     `DTSTAMP:${new Date(now).toISOString().replace(/[-:]|\.\d+/g, '')}`,
     `DTSTART:${stamp(first)}`, 'DURATION:PT1H',
     `RRULE:FREQ=WEEKLY;WKST=SA;BYDAY=${weekdays.map((d) => CODES[d]).join(',')};COUNT=${WEEKS * weekdays.length}`,
-    'SUMMARY:تمرينة حيلك',
-    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:شد حيلك.. تمرينتك كمان نص ساعة', 'TRIGGER:-PT30M', 'END:VALARM',
+    t('SUMMARY:تمرينة حيلك'),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', t('DESCRIPTION:شد حيلك.. تمرينتك كمان نص ساعة'), 'TRIGGER:-PT30M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n')
 }
 
 /** Sets the reminders and says what happened. */
 export async function remind(weekdays: number[], time: string): Promise<string> {
-  const names = weekdays.map((d) => WEEKDAYS[d]).join(' و')
+  const names = weekdays.map((d) => WEEKDAYS[d]).join(t(' و'))
   if (native()) {
     const { LocalNotifications } = await import('@capacitor/local-notifications')
     const { display } = await LocalNotifications.requestPermissions()
-    if (display !== 'granted') return 'الإشعارات مقفولة. افتحها للتطبيق من إعدادات الموبايل.'
+    if (display !== 'granted') return t('الإشعارات مقفولة. افتحها للتطبيق من إعدادات الموبايل.')
     const { notifications } = await LocalNotifications.getPending()
     if (notifications.length) await LocalNotifications.cancel({ notifications })
     const [hour, minute] = time.split(':').map(Number)
     await LocalNotifications.schedule({
       // The plugin counts Sunday as 1. An exact alarm would send people to the system's settings first, and a few minutes do not matter here.
-      notifications: weekdays.map((d) => ({ id: d + 1, title: 'شد حيلك!', body: 'ميعاد تمرينتك دلوقتي. الأوزان جاهزة ومستنياك.', isExactNotification: false, schedule: { on: { weekday: d + 1, hour, minute }, allowWhileIdle: true } })),
+      notifications: weekdays.map((d) => ({ id: d + 1, title: t('شد حيلك!'), body: t('ميعاد تمرينتك دلوقتي. الأوزان جاهزة ومستنياك.'), isExactNotification: false, schedule: { on: { weekday: d + 1, hour, minute }, allowWhileIdle: true } })),
     })
-    return `هفكرك يوم ${names} حوالي الساعة ${time}.`
+    return t`هفكرك يوم ${names} حوالي الساعة ${time}.`
   }
   await save(new File([calendar(weekdays, time, Date.now())], 'heelak.ics', { type: 'text/calendar' }))
-  return 'نزل ملف المواعيد. افتحه وهيتضاف للتقويم، وهيفكرك قبلها بنص ساعة.'
+  return t('نزل ملف المواعيد. افتحه وهيتضاف للتقويم، وهيفكرك قبلها بنص ساعة.')
 }

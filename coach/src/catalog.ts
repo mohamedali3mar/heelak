@@ -1,10 +1,12 @@
 import type { Mistake } from '../../web/src/player'
+import { english, t } from './lang'
 
 export type Equipment = 'body' | 'dumbbell' | 'barbell' | 'machine' | 'cable' | 'kettlebell' | 'band' | 'strap' | 'cardio' | 'mobility'
 
 export interface Exercise {
   id: string
-  ar: string
+  /** The name in the language of the app. */
+  name: string
   en: string
   equipment: Equipment
   muscles: { name: string; share: number }[]
@@ -17,20 +19,22 @@ type Row = [string, string, string, Equipment, [number, number][], [string, stri
 export interface CatalogFile {
   muscles: string[]
   mistakes: string[]
+  /** The mistakes in English. */
+  wrong: string[]
   rows: Row[]
 }
 
 export const EQUIPMENT: Record<Equipment, string> = {
-  body: 'وزن الجسم',
-  dumbbell: 'دمبل',
-  barbell: 'بار',
-  machine: 'أجهزة',
-  cable: 'كابل',
-  kettlebell: 'كيتل بل',
-  band: 'أستك',
-  strap: 'حبال التعليق',
-  cardio: 'كارديو',
-  mobility: 'إطالة ومرونة',
+  body: t('وزن الجسم'),
+  dumbbell: t('دمبل'),
+  barbell: t('بار'),
+  machine: t('أجهزة'),
+  cable: t('كابل'),
+  kettlebell: t('كيتل بل'),
+  band: t('أستك'),
+  strap: t('حبال التعليق'),
+  cardio: t('كارديو'),
+  mobility: t('إطالة ومرونة'),
 }
 
 /** People type Arabic with and without hamza, dots and marks. */
@@ -50,12 +54,12 @@ export function readCatalog(file: CatalogFile) {
     const worked = muscles.map(([i, share]) => ({ name: file.muscles[i], share }))
     return {
       id,
-      ar,
+      name: english ? en : ar,
       en,
       equipment,
       muscles: worked,
-      mistakes: mistakes.map(([mistake, region, i]) => ({ id: mistake, region, label: file.mistakes[i] })),
-      key: plain(`${ar} ${en} ${worked.map((m) => m.name).join(' ')} ${EQUIPMENT[equipment]}`),
+      mistakes: mistakes.map(([mistake, region, i]) => ({ id: mistake, region, label: (english ? file.wrong : file.mistakes)[i] })),
+      key: plain(`${ar} ${en} ${worked.map((m) => `${m.name} ${t(m.name)}`).join(' ')} ${EQUIPMENT[equipment]}`),
     }
   })
 }

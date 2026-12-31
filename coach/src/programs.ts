@@ -1,3 +1,5 @@
+import { t } from './lang'
+
 export type Goal = 'muscle' | 'strength' | 'fitness'
 export type Level = 'new' | 'trained'
 export type Place = 'gym' | 'dumbbell' | 'body'
@@ -233,11 +235,11 @@ export function makePlan(input: Profile): Day[] {
 
 /** The 12 weeks in parts. */
 export const PHASES: { from: number; to: number; name: string; said: string }[] = [
-  { from: 1, to: 2, name: 'تأسيس', said: 'وزن خفيف وحركة مظبوطة' },
-  { from: 3, to: 5, name: 'بناء', said: 'نزود العدات وبعدها الوزن' },
-  { from: 6, to: 6, name: 'راحة نشطة', said: 'مجموعات أقل عشان جسمك يستشفى' },
-  { from: 7, to: 11, name: 'تقدم', said: 'أوزان أعلى من أول البرنامج' },
-  { from: 12, to: 12, name: 'ختام', said: 'أسبوع خفيف، ونشوف وصلت لفين' },
+  { from: 1, to: 2, name: t('تأسيس'), said: t('وزن خفيف وحركة مظبوطة') },
+  { from: 3, to: 5, name: t('بناء'), said: t('نزود العدات وبعدها الوزن') },
+  { from: 6, to: 6, name: t('راحة نشطة'), said: t('مجموعات أقل عشان جسمك يستشفى') },
+  { from: 7, to: 11, name: t('تقدم'), said: t('أوزان أعلى من أول البرنامج') },
+  { from: 12, to: 12, name: t('ختام'), said: t('أسبوع خفيف، ونشوف وصلت لفين') },
 ]
 
 /** Why the plan is as it is, in the words of the coach. Only what is true for this plan. */
@@ -245,18 +247,18 @@ export function reasons(profile: Profile, plan: Day[]): string[] {
   const { goal, level, weekdays = [], focus = 'none', limits = [], days } = profile
   const full = plan.filter((d) => d.name.startsWith('جسم كامل')).length
   const said: string[] = []
-  if (full === days) said.push(weekdays.length && !crowded(weekdays) ? 'أيامك بينها راحة، فكل تمرينة هتشغل جسمك كله.' : 'كل تمرينة بتشغل جسمك كله، فكل عضلة بتاخد نصيبها أكتر من مرة.')
-  else if (days === 3) said.push('عندك أيام ورا بعض، فقسمتهم علوي وسفلي عشان العضلة ترتاح.')
-  else said.push('قسمت الجسم على الأيام عشان كل عضلة ترتاح قبل ما تشتغل تاني.')
-  if (days === 2 && crowded(weekdays)) said.push('اليومين ورا بعض. لو تقدر تسيب يوم بينهم هيبقى أحسن.')
-  if (goal === 'muscle') said.push('أوزان متوسطة وعدات من 8 لـ 12، دي أنسب حاجة لبناء العضل.')
-  if (goal === 'strength') said.push('أوزان أتقل وعدات أقل وراحة أطول، عشان القوة.')
-  if (goal === 'fitness') said.push('عدات أكتر وراحة أقصر، عشان نفسك يطول وتحرق أكتر.')
-  if (profile.place === 'body') said[said.length - 1] = 'من غير أوزان، فالزيادة هتبقى في العدات.'
-  if (level === 'new') said.push('بدأت معاك بأسهل حركة في كل نوع.')
-  const more: Record<Focus, string> = { none: '', chest: 'الصدر', back: 'الضهر', shoulders: 'الكتف', arms: 'الدراع', legs: 'الرجل', glutes: 'المؤخرة' }
-  if (focus !== 'none') said.push(`زودت شغل ${more[focus]} وقدمته في الترتيب.`)
-  if (limits.length) said.push(`شلت التمارين اللي بتحمل على ${limits.map((l) => ({ knee: 'الركبة', back: 'أسفل الضهر', shoulder: 'الكتف' })[l]).join(' و')}. لو فيه وجع، اسأل دكتور الأول.`)
+  if (full === days) said.push(weekdays.length && !crowded(weekdays) ? t('أيامك بينها راحة، فكل تمرينة هتشغل جسمك كله.') : t('كل تمرينة بتشغل جسمك كله، فكل عضلة بتاخد نصيبها أكتر من مرة.'))
+  else if (days === 3) said.push(t('عندك أيام ورا بعض، فقسمتهم علوي وسفلي عشان العضلة ترتاح.'))
+  else said.push(t('قسمت الجسم على الأيام عشان كل عضلة ترتاح قبل ما تشتغل تاني.'))
+  if (days === 2 && crowded(weekdays)) said.push(t('اليومين ورا بعض. لو تقدر تسيب يوم بينهم هيبقى أحسن.'))
+  if (goal === 'muscle') said.push(t('أوزان متوسطة وعدات من 8 لـ 12، دي أنسب حاجة لبناء العضل.'))
+  if (goal === 'strength') said.push(t('أوزان أتقل وعدات أقل وراحة أطول، عشان القوة.'))
+  if (goal === 'fitness') said.push(t('عدات أكتر وراحة أقصر، عشان نفسك يطول وتحرق أكتر.'))
+  if (profile.place === 'body') said[said.length - 1] = t('من غير أوزان، فالزيادة هتبقى في العدات.')
+  if (level === 'new') said.push(t('بدأت معاك بأسهل حركة في كل نوع.'))
+  const more: Record<Focus, string> = { none: '', chest: t('الصدر'), back: t('الضهر'), shoulders: t('الكتف'), arms: t('الدراع'), legs: t('الرجل'), glutes: t('المؤخرة') }
+  if (focus !== 'none') said.push(t`زودت شغل ${more[focus].toLowerCase()} وقدمته في الترتيب.`)
+  if (limits.length) said.push(t`شلت التمارين اللي بتحمل على ${limits.map((l) => ({ knee: t('الركبة'), back: t('أسفل الضهر'), shoulder: t('الكتف') })[l].toLowerCase()).join(t(' و'))}. لو فيه وجع، اسأل دكتور الأول.`)
   return said
 }
 

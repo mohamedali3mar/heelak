@@ -1,3 +1,5 @@
+import { t } from './lang'
+
 /** What differs between the page in a browser and the apps for Android and iPhone. The parts of the app are only fetched there. */
 export const SITE = 'https://mohamedali3mar.github.io/heelak/'
 
@@ -81,6 +83,22 @@ export async function shareText(text: string, url: string) {
   }
   await navigator.clipboard.writeText(`${text}\n${url}`)
   return false
+}
+
+const REST = 100
+/** Asks once, at the first rest. In a browser there is nothing to ask for. */
+export async function askToNotify() {
+  if (!native()) return
+  const { LocalNotifications } = await import('@capacitor/local-notifications')
+  const { display } = await LocalNotifications.checkPermissions()
+  if (display.startsWith('prompt')) await LocalNotifications.requestPermissions()
+}
+/** Tells when the rest is over, while the app is out of sight. Zero takes it back. */
+export async function restNotice(at: number, next: string) {
+  if (!native()) return
+  const { LocalNotifications } = await import('@capacitor/local-notifications')
+  await LocalNotifications.cancel({ notifications: [{ id: REST }] })
+  if (at > Date.now() + 1000) await LocalNotifications.schedule({ notifications: [{ id: REST, title: t('الراحة خلصت!'), body: next, isExactNotification: false, schedule: { at: new Date(at), allowWhileIdle: true } }] }).catch(() => {})
 }
 
 /** The back button of an Android phone: one step back, and out of the app from the first screen. An iPhone has a swipe from the edge instead, which the app sends here. */

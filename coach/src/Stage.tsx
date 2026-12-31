@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import type { ExercisePlayer } from '../../web/src/player'
 import type { Exercise } from './catalog'
 import { base, Icon, thumb } from './ui'
+import { t } from './lang'
 
 /** The 3D part is the heaviest, so it is only fetched when an exercise is near. */
 export const loadPlayer = () => import('../../web/src/player')
@@ -79,28 +80,28 @@ export function Stage({ exercise, sex, short = false, children }: { exercise: Ex
 
   return (
     <div class={`stage ${short ? 'short' : ''}`}>
-      <section class="view" aria-label="شرح التمرين">
+      <section class="view" aria-label={t('شرح التمرين')}>
         {status !== 'shown' && <img key={exercise.id} src={thumb(exercise.id, sex)} alt="" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />}
-        <canvas ref={canvas} class={status === 'shown' ? '' : 'wait'} aria-label={`${exercise.ar}: لف الجسم بصباعك، ودوس على عضلة عشان تشوفها لوحدها`} />
-        {status === 'loading' && <p class="state" role="status">بنجهز الحركة…</p>}
-        {status === 'failed' && <p class="state" role="alert">الحركة ما اتحملتش. <button onClick={retry}>جرب تاني</button></p>}
-        {status === 'none' && <p class="state" role="alert">جهازك مش بيدعم عرض الـ 3D. تقدر تكمل التمرين عادي.</p>}
+        <canvas ref={canvas} class={status === 'shown' ? '' : 'wait'} aria-label={t`${exercise.name}: لف الجسم بصباعك، ودوس على عضلة عشان تشوفها لوحدها`} />
+        {status === 'loading' && <p class="state" role="status">{t('بنجهز الحركة…')}</p>}
+        {status === 'failed' && <p class="state" role="alert">{t('الحركة ما اتحملتش.')}{' '}<button onClick={retry}>{t('جرب تاني')}</button></p>}
+        {status === 'none' && <p class="state" role="alert">{t('جهازك مش بيدعم عرض الـ 3D. تقدر تكمل التمرين عادي.')}</p>}
         {mistake >= 0 && (
-          <div class="versus" role="group" aria-label="شكل الأداء">
-            <button aria-pressed={wrong} class="bad" onClick={() => setWrong(true)}><Icon name="close" />الغلط</button>
-            <button aria-pressed={!wrong} class="good" onClick={() => setWrong(false)}><Icon name="check" />الصح</button>
+          <div class="versus" role="group" aria-label={t('شكل الأداء')}>
+            <button aria-pressed={wrong} class="bad" onClick={() => setWrong(true)}><Icon name="close" />{t('الغلط')}</button>
+            <button aria-pressed={!wrong} class="good" onClick={() => setWrong(false)}><Icon name="check" />{t('الصح')}</button>
           </div>
         )}
         <div class="controls">
-          <button class="icon" aria-label={playing ? 'وقف الحركة' : 'شغل الحركة'} onClick={() => setPlaying(!playing)}><Icon name={playing ? 'pause' : 'play'} /></button>
-          <button class="icon" aria-label="حركة بطيئة" aria-pressed={slow} onClick={() => setSlow(!slow)}><Icon name="slow" /></button>
+          <button class="icon" aria-label={playing ? t('وقف الحركة') : t('شغل الحركة')} onClick={() => setPlaying(!playing)}><Icon name={playing ? 'pause' : 'play'} /></button>
+          <button class="icon" aria-label={t('حركة بطيئة')} aria-pressed={slow} onClick={() => setSlow(!slow)}><Icon name="slow" /></button>
         </div>
       </section>
       <div class="info">
         {children}
         {exercise.mistakes.length > 0 && (
-          <div class="mistakes" role="group" aria-label="أخطاء شائعة">
-            {!short && <h2>أخطاء شائعة: <span class="dim">دوس وشوف الفرق</span></h2>}
+          <div class="mistakes" role="group" aria-label={t('أخطاء شائعة')}>
+            {!short && <h2>{t('أخطاء شائعة:')}{' '}<span class="dim">{t('دوس وشوف الفرق')}</span></h2>}
             <div>
               {exercise.mistakes.map((m, i) => (
                 <button key={i} aria-pressed={mistake === i} onClick={() => {
@@ -117,11 +118,11 @@ export function Stage({ exercise, sex, short = false, children }: { exercise: Ex
           </div>
         )}
         {!short && (
-          <div class="muscles" role="group" aria-label="العضلات">
-            <h2>العضلات اللي بتشتغل</h2>
+          <div class="muscles" role="group" aria-label={t('العضلات')}>
+            <h2>{t('العضلات اللي بتشتغل')}</h2>
             {exercise.muscles.map((m, i) => (
               <button key={i} aria-pressed={muscle === i + 1} onClick={() => { setMistake(-1); setMuscle(muscle === i + 1 ? 0 : i + 1) }}>
-                <span>{m.name}</span>
+                <span>{t(m.name)}</span>
                 <i><b style={{ width: `${m.share * 100}%` }} /></i>
               </button>
             ))}

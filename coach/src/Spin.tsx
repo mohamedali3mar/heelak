@@ -6,6 +6,7 @@ import { minutes } from './programs'
 import { get, set, useStore } from './store'
 import { calm, doseText, Icon, Row, Said } from './ui'
 import { buzz } from './native'
+import { t } from './lang'
 
 const COLOURS = [['#ff4b33', '#072425'], ['#fffdf8', '#072425'], ['#ffc933', '#072425']]
 const STEP = 360 / SPINS.length
@@ -49,11 +50,11 @@ export function Spin({ byId }: { byId: Map<string, Exercise> }) {
   return (
     <main class={`spin ${result >= 0 ? 'landed' : ''}`}>
       <header class="bar">
-        <button class="icon" aria-label="رجوع" onClick={() => back()}><Icon name="back" /></button>
-        <span class="tag">تمرينة سريعة</span>
+        <button class="icon" aria-label={t('رجوع')} onClick={() => back()}><Icon name="back" /></button>
+        <span class="tag">{t('تمرينة سريعة')}</span>
       </header>
-      <h1>{result >= 0 ? <>طلعلك <mark>{SPINS[result].name}</mark></> : <>لف <mark>الطارة</mark></>}</h1>
-      <button class="wheel" aria-label="لف الطارة" disabled={turning} onClick={spin}>
+      <h1>{result >= 0 ? <>{t('طلعلك')}{' '}<mark>{SPINS[result].name}</mark></> : <>{t('لف')}{' '}<mark>{t('الطارة')}</mark></>}</h1>
+      <button class="wheel" aria-label={t('لف الطارة')} disabled={turning} onClick={spin}>
         <svg class="disc" viewBox="0 0 100 100" style={{ transform: `rotate(${angle}deg)` }} aria-hidden="true">
           <circle cx="50" cy="50" r="49.5" fill="#c22f1a" />
           {SPINS.map((s, i) => {
@@ -61,7 +62,7 @@ export function Spin({ byId }: { byId: Map<string, Exercise> }) {
             return (
               <g key={s.name}>
                 <path d={`M50 50L${point((i - 0.5) * STEP, 45)}A45 45 0 0 1 ${point((i + 0.5) * STEP, 45)}Z`} fill={fill} />
-                <text x="50" y="23" transform={`rotate(${i * STEP} 50 50)`} fill={ink} text-anchor="middle">{s.name}</text>
+                <text x="50" y="23" textLength={s.name.length > 7 ? 32 : undefined} lengthAdjust="spacingAndGlyphs" transform={`rotate(${i * STEP} 50 50)`} fill={ink} text-anchor="middle">{s.name}</text>
               </g>
             )
           })}
@@ -76,17 +77,17 @@ export function Spin({ byId }: { byId: Map<string, Exercise> }) {
             <div class="rows">
               {items.map((i) => byId.get(i.exercise) && <Row key={i.exercise} exercise={byId.get(i.exercise)!} sex={profile.sex} note={doseText(i)} href={`#/exercise/${i.exercise}`} />)}
             </div>
-            {active ? <p class="note">عندك تمرينة شغالة. كملها أو اقفلها الأول.</p> : (
+            {active ? <p class="note">{t('عندك تمرينة شغالة. كملها أو اقفلها الأول.')}</p> : (
               <div class="two">
-                <button class="ghost" onClick={spin}>لف تاني</button>
-                <button class="main" onClick={start}>يلا، {minutes({ name: '', items })} دقيقة</button>
+                <button class="ghost" onClick={spin}>{t('لف تاني')}</button>
+                <button class="main" onClick={start}>{t('يلا،')}{' '}{minutes({ name: '', items })}{' '}{t('دقيقة')}</button>
               </div>
             )}
           </>
         ) : (
           <>
-            <Said>مش عارف تلعب إيه؟ لفها وأنا هطلعلك 3 تمارين على السريع. العضلة اللي اتمرنت امبارح مش هتطلع.</Said>
-            <button class="main" disabled={turning} onClick={spin}>{turning ? 'بتلف…' : 'لف الطارة'}</button>
+            <Said>{t('مش عارف تلعب إيه؟ لفها وأنا هطلعلك 3 تمارين على السريع. العضلة اللي اتمرنت امبارح مش هتطلع.')}</Said>
+            <button class="main" disabled={turning} onClick={spin}>{turning ? t('بتلف…') : t('لف الطارة')}</button>
           </>
         )}
       </div>

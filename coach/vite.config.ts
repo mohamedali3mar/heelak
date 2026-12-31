@@ -14,7 +14,7 @@ function offline(): Plugin {
       if (!existsSync(at('dist/index.html'))) return
       // Other alphabets of the font are only fetched when needed.
       const assets = readdirSync(at('dist/assets')).filter((f) => !/vietnamese|latin-ext/.test(f)).map((f) => `assets/${f}`)
-      const shell = ['./', 'catalog.json', 'manifest.webmanifest', 'icon-192.png', ...assets]
+      const shell = ['./', 'catalog.json', 'manifest.webmanifest', 'icon-192.png', 'logo-ar.svg', 'logo-en.svg', ...assets]
       const hash = (parts: (string | Buffer)[]) => parts.reduce((h, p) => h.update(p), createHash('sha256')).digest('hex').slice(0, 10)
       const app = hash([readFileSync(at('dist/index.html')), readFileSync(at('dist/catalog.json')), ...assets])
       // Clips and rigs have to match, so all of them are dropped when one changes.
@@ -61,5 +61,5 @@ export default defineConfig({
   base: './',
   plugins: [offline(), pictures()],
   server: { fs: { allow: ['..'] }, watch: { ignored: ['**/public/**', '**/data/**'] } },
-  build: { chunkSizeWarningLimit: 800 },
+  build: { chunkSizeWarningLimit: 800, rollupOptions: { input: ['index.html', 'about/index.html', 'about/en/index.html', 'privacy/index.html'].map((f) => at(f).pathname) } },
 })

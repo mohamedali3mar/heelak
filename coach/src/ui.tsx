@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import type { Exercise } from './catalog'
 import { useLayer } from './nav'
 import type { Day, Item } from './programs'
+import { english, lang, t } from './lang'
 
 export const base = import.meta.env.BASE_URL
 export const thumb = (id: string, sex: string) => `${base}thumbs/${id}-${sex}.webp`
@@ -10,7 +11,7 @@ export const art = (name: string) => `${base}art/${name}.webp`
 /** True when the person asked their device for less movement. */
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export const number = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 })
-export const date = (t: number) => new Date(t).toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
+export const date = (t: number) => new Date(t).toLocaleDateString(english ? 'en-GB' : 'ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
 /** Phones with an Arabic keyboard send Arabic digits. */
 export const digits = (text: string) => text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[٫,]/, '.')
 
@@ -22,18 +23,19 @@ export function count(n: number, [one, two, few, many]: Forms) {
   return `${number(n)} ${unit(n, [one, two, few, many])}`
 }
 /** Only the word, for a number that is shown on its own. */
-export function unit(n: number, [, , few, many]: Forms) {
+export function unit(n: number, [one, , few, many]: Forms) {
+  if (english && n === 1 && one) return one.replace('1 ', '')
   const end = n % 100
   return end >= 3 && end <= 10 ? few : many
 }
-export const SETS: Forms = ['مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة']
-export const REPS: Forms = ['عدة واحدة', 'عدتين', 'عدات', 'عدة']
-export const MOVES_: Forms = ['تمرين واحد', 'تمرينين', 'تمارين', 'تمرين']
-export const KILOS: Forms = ['كيلو واحد', '2 كيلو', 'كيلو', 'كيلو']
-export const WEEKS_: Forms = ['أسبوع واحد', 'أسبوعين', 'أسابيع', 'أسبوع']
+export const SETS: Forms = [t('مجموعة واحدة'), t('مجموعتين'), t('مجموعات'), t('مجموعة')]
+export const REPS: Forms = [t('عدة واحدة'), t('عدتين'), t('عدات'), t('عدة')]
+export const MOVES_: Forms = [t('تمرين واحد'), t('تمرينين'), t('تمارين'), t('تمرين')]
+export const KILOS: Forms = [t('كيلو واحد'), t('2 كيلو'), t('كيلو'), t('كيلو')]
+export const WEEKS_: Forms = [t('أسبوع واحد'), t('أسبوعين'), t('أسابيع'), t('أسبوع')]
 
 export const range = (i: Item) => `${i.min}–${i.max}`
-export const doseText = (i: Item) => `${count(i.sets, SETS)} × ${range(i)} ${i.timed ? 'ثانية' : 'عدة'}`
+export const doseText = (i: Item) => `${count(i.sets, SETS)} × ${range(i)} ${i.timed ? t('ثانية') : t('عدة')}`
 
 /** Every day of a plan has its own scene. */
 const SCENES: [RegExp, string][] = [
@@ -65,12 +67,12 @@ const paths: Record<string, string> = {
 }
 export const Icon = ({ name }: { name: string }) => (
   <svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d={paths[name]} />
+    <path d={paths[english && name === 'back' ? 'next' : english && name === 'next' ? 'back' : name]} />
   </svg>
 )
 
 export const Logo = () => (
-  <img class="logo" src={`${base}logo.svg`} alt="حيلك" width="108" height="55" />
+  <img class="logo" src={`${base}logo-${lang}.svg`} alt={t('حيلك')} width="136" height="44" />
 )
 
 /** A number that counts up to its value. */
@@ -126,7 +128,7 @@ export function Row({ exercise, sex, note, href, onClick, order }: { exercise: E
     <>
       <Thumb id={exercise.id} sex={sex} />
       <span class="text">
-        <strong>{exercise.ar}</strong>
+        <strong>{exercise.name}</strong>
         <small>{note}</small>
       </span>
       {order !== undefined && <span class="order">{order}</span>}
@@ -161,7 +163,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       <div>
         <header>
           <h2>{title}</h2>
-          <button class="icon" aria-label="قفل" onClick={() => ref.current?.close()}>
+          <button class="icon" aria-label={t('قفل')} onClick={() => ref.current?.close()}>
             <Icon name="close" />
           </button>
         </header>

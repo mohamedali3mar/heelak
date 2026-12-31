@@ -1,5 +1,6 @@
 import type { Equipment } from './catalog'
 import type { Day, Item, Profile } from './programs'
+import { english, t } from './lang'
 
 export interface SetLog {
   weight: number
@@ -85,7 +86,9 @@ export function nextDay({ sessions, plan, planStart }: State) {
   return last && plan.length ? (last.day + 1) % plan.length : 0
 }
 
-export const WEEKDAYS = ['الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت']
+/** English names are too long for a row of seven. */
+export const shortDay = (day: number) => english ? WEEKDAYS[day].slice(0, 3) : WEEKDAYS[day]
+export const WEEKDAYS = [t('الحد'), t('الاتنين'), t('التلات'), t('الأربع'), t('الخميس'), t('الجمعة'), t('السبت')]
 export interface WeekDay {
   weekday: number
   start: number
@@ -216,17 +219,17 @@ export function message(state: State, now: number): string {
   const { sessions, profile } = state
   if (!profile) return ''
   const last = sessions.at(-1)
-  if (!last) return 'أول تمرينة. خليك على وزن سهل وركز على شكل الحركة، والزيادة هتيجي لوحدها.'
+  if (!last) return t('أول تمرينة. خليك على وزن سهل وركز على شكل الحركة، والزيادة هتيجي لوحدها.')
   const gap = daysBetween(last.start, now)
   const done = sessionsInWeek(planned(sessions), now).length
   const left = profile.days - done
   const week = planWeek(state, now)
-  if (gap === 0) return 'تمرينة النهارده اتسجلت. كُل كويس ونام كويس، العضلة بتكبر في الراحة.'
-  if (gap > 14) return `بقالك ${gap} يوم من غير تمرين. ولا يهمك، قللتلك الأوزان شوية عشان ترجع بالراحة.`
-  if (gap >= 5) return `آخر تمرينة كانت من ${gap} أيام. كمل من مكانك، مش محتاج تعوض اللي فات.`
-  if (left <= 0) return 'خلصت تمارين الأسبوع كلها. خد راحتك، ولو عاوز تتحرك امشي نص ساعة.'
-  if (isEasyWeek(week)) return 'ده أسبوع خفيف: مجموعات أقل بنفس الأوزان، عشان جسمك يستشفى.'
-  if (gap === 1 && profile.days <= 3) return 'اتمرنت امبارح. لو جسمك تعبان، يوم راحة هيفيدك أكتر.'
-  if (left === 2) return 'فاضلك تمرينتين الأسبوع ده.'
-  return left === 1 ? 'فاضلك تمرينة واحدة وتقفل الأسبوع.' : `فاضلك ${left} تمارين الأسبوع ده.`
+  if (gap === 0) return t('تمرينة النهارده اتسجلت. كُل كويس ونام كويس، العضلة بتكبر في الراحة.')
+  if (gap > 14) return t`بقالك ${gap} يوم من غير تمرين. ولا يهمك، قللتلك الأوزان شوية عشان ترجع بالراحة.`
+  if (gap >= 5) return t`آخر تمرينة كانت من ${gap} أيام. كمل من مكانك، مش محتاج تعوض اللي فات.`
+  if (left <= 0) return t('خلصت تمارين الأسبوع كلها. خد راحتك، ولو عاوز تتحرك امشي نص ساعة.')
+  if (isEasyWeek(week)) return t('ده أسبوع خفيف: مجموعات أقل بنفس الأوزان، عشان جسمك يستشفى.')
+  if (gap === 1 && profile.days <= 3) return t('اتمرنت امبارح. لو جسمك تعبان، يوم راحة هيفيدك أكتر.')
+  if (left === 2) return t('فاضلك تمرينتين الأسبوع ده.')
+  return left === 1 ? t('فاضلك تمرينة واحدة وتقفل الأسبوع.') : t`فاضلك ${left} تمارين الأسبوع ده.`
 }

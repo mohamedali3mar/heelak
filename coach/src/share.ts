@@ -2,6 +2,7 @@ import type { Session } from './coach'
 import { shareFile } from './native'
 import { lines } from './shapes'
 import { art, base, date, number } from './ui'
+import { english, lang, t } from './lang'
 
 const HEAD = '"Alexandria Variable"'
 const TEXT = '"IBM Plex Sans Arabic"'
@@ -13,7 +14,7 @@ async function draw(session: Session, name: (id: string) => string, kg: number, 
     image.src = src
     return image.decode().then(() => image)
   }
-  const [picture, logo] = await Promise.all([load(art('finish')), load(`${base}logo.svg`), document.fonts.load(`800 90px ${HEAD}`, 'حيلك'), document.fonts.load(`600 34px ${TEXT}`, 'حيلك'), document.fonts.load(`400 34px ${TEXT}`, 'حيلك')])
+  const [picture, logo] = await Promise.all([load(art('finish')), load(`${base}logo-${lang}.svg`), document.fonts.load(`800 90px ${HEAD}`, 'حيلك'), document.fonts.load(`600 34px ${TEXT}`, 'حيلك'), document.fonts.load(`400 34px ${TEXT}`, 'حيلك')])
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 1920
@@ -24,11 +25,12 @@ async function draw(session: Session, name: (id: string) => string, kg: number, 
   // The ground goes on in the colour the picture ends with.
   const edge = (1080 * picture.naturalHeight) / picture.naturalWidth
   g.drawImage(picture, 0, picture.naturalHeight - 2, picture.naturalWidth, 1, 0, edge - 2, 1080, 1922 - edge)
-  g.direction = 'rtl'
+  g.direction = english ? 'ltr' : 'rtl'
   const text = (words: string, x: number, y: number, font: string, align: CanvasTextAlign = 'right', wide?: number) => {
+    // In English the receipt reads the other way round.
     g.font = font
-    g.textAlign = align
-    g.fillText(words, x, y, wide)
+    g.textAlign = english && align !== 'center' ? (align === 'right' ? 'left' : 'right') : align
+    g.fillText(words, english ? 1080 - x : x, y, wide)
   }
   const all = lines(session, name)
   const shown = all.slice(0, 7)
@@ -58,8 +60,8 @@ async function draw(session: Session, name: (id: string) => string, kg: number, 
   g.fill()
   g.shadowColor = 'transparent'
   g.fillStyle = '#072425'
-  text('فاتورة تمرينة', 920, 90, `850 60px ${HEAD}`)
-  text(`${session.name}، ${date(session.start)}`, 920, 142, `400 32px ${TEXT}`)
+  text(t('فاتورة تمرينة'), 920, 90, `850 60px ${HEAD}`)
+  text(t`${t(session.name)}، ${date(session.start)}`, 920, 142, `400 32px ${TEXT}`)
   const rule = (y: number) => {
     g.strokeStyle = '#072425'
     g.lineWidth = 3
@@ -78,15 +80,15 @@ async function draw(session: Session, name: (id: string) => string, kg: number, 
   })
   const end = 210 + shown.length * 66
   rule(end)
-  text(`${time} دقيقة`, 920, end + 66, `600 36px ${TEXT}`)
-  text(kg ? `${number(kg)} كجم` : session.name, 160, end + 86, `850 76px ${HEAD}`, 'left', 520)
-  text('خالص بالعرق', 920, end + 120, `400 32px ${TEXT}`)
+  text(t`${time} دقيقة`, 920, end + 66, `600 36px ${TEXT}`)
+  text(kg ? t`${number(kg)} كجم` : t(session.name), 160, end + 86, `850 76px ${HEAD}`, 'left', 520)
+  text(t('خالص بالعرق'), 920, end + 120, `400 32px ${TEXT}`)
   // The light logo needs the dark ground.
   g.fillStyle = '#0c3a3b'
   g.beginPath()
   g.roundRect(415, end + 146, 250, 100, 28)
   g.fill()
-  g.drawImage(logo, 462, end + 156, 156, 79)
+  g.drawImage(logo, 440, end + 164, 200, english ? 54 : 64)
   g.restore()
   return new Promise<Blob>((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('No picture'))), 'image/jpeg', 0.92))
 }
