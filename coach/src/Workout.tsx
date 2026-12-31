@@ -10,7 +10,7 @@ import { Loading, Receipt } from './shapes'
 import { shareCard } from './share'
 import { tick, wakeSound, whistle } from './sound'
 import { art, count, digits, Icon, number, Plate, range, REPS, Row, Sheet, SETS } from './ui'
-import { askToNotify, buzz, restNotice } from './native'
+import { askToNotify, buzz, restNotice, whenAway } from './native'
 import { t } from './lang'
 
 const TOOLS: Record<Place, string[]> = {
@@ -63,9 +63,7 @@ function Rest({ next, tip }: { next: string; tip?: string }) {
   useEffect(() => {
     if (!restUntil) return
     void askToNotify()
-    const turn = () => void restNotice(document.hidden ? restUntil : 0, next)
-    document.addEventListener('visibilitychange', turn)
-    return () => document.removeEventListener('visibilitychange', turn)
+    return whenAway((away) => void restNotice(away ? restUntil : 0, next))
   }, [restUntil, next])
   // The back button makes the timer small. The workout stays open.
   useLayer(Boolean(restUntil) && !small, () => setSmall(true))

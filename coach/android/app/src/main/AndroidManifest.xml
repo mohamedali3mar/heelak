@@ -37,6 +37,6 @@
 
     <!-- Everything is inside the app: it never goes online. Capacitor asks for this by itself, so it is taken out. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <!-- The reminders may come a few minutes late, so they need no exact alarms. -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- For the end of a rest. It is off until the person turns it on from the settings of the app; reminders do without. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 </manifest>

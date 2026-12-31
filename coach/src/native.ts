@@ -93,12 +93,29 @@ export async function askToNotify() {
   const { display } = await LocalNotifications.checkPermissions()
   if (display.startsWith('prompt')) await LocalNotifications.requestPermissions()
 }
+/** Calls back when the app goes out of sight and when it returns. The system says so more surely than the page does. */
+export function whenAway(tell: (away: boolean) => void) {
+  if (!native()) return
+  const listeners = import('@capacitor/app').then(({ App }) => Promise.all([App.addListener('pause', () => tell(true)), App.addListener('resume', () => tell(false))]))
+  return () => void listeners.then((all) => all.forEach((l) => void l.remove()))
+}
+/** Android holds notifications back up to a minute until the person allows exact ones. */
+export async function restIsLate() {
+  if (shell()?.getPlatform?.() !== 'android') return false
+  const { LocalNotifications } = await import('@capacitor/local-notifications')
+  return (await LocalNotifications.checkExactNotificationSetting()).exact_alarm !== 'granted'
+}
+/** Opens the page of the phone's settings where exact notifications are allowed. */
+export async function allowExact() {
+  const { LocalNotifications } = await import('@capacitor/local-notifications')
+  return (await LocalNotifications.changeExactNotificationSetting()).exact_alarm !== 'granted'
+}
 /** Tells when the rest is over, while the app is out of sight. Zero takes it back. */
 export async function restNotice(at: number, next: string) {
   if (!native()) return
   const { LocalNotifications } = await import('@capacitor/local-notifications')
   await LocalNotifications.cancel({ notifications: [{ id: REST }] })
-  if (at > Date.now() + 1000) await LocalNotifications.schedule({ notifications: [{ id: REST, title: t('الراحة خلصت!'), body: next, isExactNotification: false, schedule: { at: new Date(at), allowWhileIdle: true } }] }).catch(() => {})
+  if (at > Date.now() + 1000) await LocalNotifications.schedule({ notifications: [{ id: REST, title: t('الراحة خلصت!'), body: next, isExactNotification: !(await restIsLate()), schedule: { at: new Date(at), allowWhileIdle: true } }] }).catch(() => {})
 }
 
 /** The back button of an Android phone: one step back, and out of the app from the first screen. An iPhone has a swipe from the edge instead, which the app sends here. */

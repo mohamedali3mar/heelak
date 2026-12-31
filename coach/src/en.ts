@@ -526,6 +526,8 @@ export const EN: Record<string, string> = {
   'بطن سريعة': 'Quick abs',
   'علوي سريع: كتف': 'Quick upper: shoulders',
   'سفلي سريع: مؤخرة': 'Quick lower: glutes',
+  'تنبيه الراحة في ثانيته': 'Rest alert right on time',
+  'اسمح للتطبيق بالمنبهات، ومن غيرها ممكن يتأخر دقيقة': 'Allow alarms for the app. Without them it may be a minute late',
   'الراحة خلصت!': 'Rest is over!',
   'اللغة': 'Language',
   'الخصوصية': 'Privacy',

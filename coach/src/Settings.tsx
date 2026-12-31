@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { THINGS } from './extras'
-import { native, save, SITE } from './native'
+import { allowExact, native, restIsLate, save, SITE } from './native'
 import { remind } from './remind'
 import { home } from './nav'
 import { WEEKDAYS } from './coach'
@@ -46,6 +46,8 @@ export function Settings() {
   const [share, setShare] = useState<number | null>(null)
   const [note, setNote] = useState('')
   const [privacy, setPrivacy] = useState(false)
+  const [late, setLate] = useState(false)
+  useEffect(() => void restIsLate().then(setLate, () => {}), [])
   const [asking, setAsking] = useState(false)
   const [, render] = useState(0)
   useEffect(() => {
@@ -127,6 +129,11 @@ export function Settings() {
           <label class="line"><span><strong>{t('رجع نسخة')}</strong></span><Icon name="down" /><input type="file" accept="application/json,.json" onChange={(e) => { void restore(e.currentTarget.files?.[0]); e.currentTarget.value = '' }} /></label>
           <button class="line danger" onClick={() => setAsking(true)}><span><strong>{t('امسح كل بياناتي')}</strong></span></button>
         </section>
+        {late && (
+          <section class="group">
+            <button class="line" onClick={() => allowExact().then(setLate, () => {})}><span><strong>{t('تنبيه الراحة في ثانيته')}</strong><small>{t('اسمح للتطبيق بالمنبهات، ومن غيرها ممكن يتأخر دقيقة')}</small></span><Icon name="next" /></button>
+          </section>
+        )}
         <section class="group">
           <button class="line" onClick={() => setPrivacy(true)}><span><strong>{t('الخصوصية')}</strong><small>{t('مفيش حاجة بتتبعت لحد')}</small></span><Icon name="next" /></button>
         </section>
