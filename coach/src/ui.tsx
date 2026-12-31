@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
 import type { Exercise } from './catalog'
 import { useLayer } from './nav'
-import type { Day, Item } from './programs'
+import type { Item } from './programs'
 import { english, lang, t } from './lang'
 
 export const base = import.meta.env.BASE_URL
@@ -36,16 +36,6 @@ export const WEEKS_: Forms = [t('أسبوع واحد'), t('أسبوعين'), t('
 
 export const range = (i: Item) => `${i.min}–${i.max}`
 export const doseText = (i: Item) => `${count(i.sets, SETS)} × ${range(i)} ${i.timed ? t('ثانية') : t('عدة')}`
-
-/** Every day of a plan has its own scene. */
-const SCENES: [RegExp, string][] = [
-  [/كامل أ/, 'full'],
-  [/كامل ب|دفع/, 'push'],
-  [/سحب|علوي ب/, 'pull'],
-  [/علوي/, 'upper'],
-  [/./, 'legs'],
-]
-export const scene = (day: Pick<Day, 'name'>) => SCENES.find(([match]) => match.test(day.name))![1]
 
 const paths: Record<string, string> = {
   today: 'M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z',

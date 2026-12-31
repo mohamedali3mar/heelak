@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { find, readCatalog } from '../src/catalog'
 import { DAY, message, nextDay, planned, planWeek, records, startSession, streak, target, today, weekDays, weekStart, type Session, type SetLog, type State } from '../src/coach'
 import { calendar } from '../src/remind'
-import { adjust, journey, lifted, loadBar, muscleWeek, quickItems, quickSession, rested, SPINS, THINGS } from '../src/extras'
+import { adjust, journey, lifted, loadBar, muscleWeek, quickItems, quickSession, rested, scene, SPINS, THINGS } from '../src/extras'
 import { avoids, crowded, makePlan, minutes, MOVES, reasons, type Focus, type Item, type Limit, type Profile } from '../src/programs'
 
 const root = new URL('../../', import.meta.url)
@@ -244,5 +244,16 @@ describe('reminders', () => {
     expect(calendar([6, 1], '07:30', now)).toContain('DTSTART:20270102T073000')
     expect(file).toContain('BYDAY=SA,MO,WE;COUNT=36')
     expect(file.split('\r\n').every((l) => !l.includes('\n'))).toBe(true)
+  })
+})
+
+describe('pictures', () => {
+  it('shows a day with the same person as the model', () => {
+    const names = new Set(profiles.flatMap((p) => makePlan(p)).map((d) => d.name))
+    for (const name of names) for (const sex of ['male', 'female'] as const) {
+      const picture = scene({ name }, sex)
+      expect(picture).toMatch(new RegExp(`-${sex}$`))
+      expect(existsSync(new URL(`coach/public/art/${picture}.webp`, root)), picture).toBe(true)
+    }
   })
 })

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { Exercise } from './catalog'
 import { daysBetween, isEasyWeek, message, nextDay, planned, planWeek, sessionsInWeek, startSession, streak, today as plannedToday, WEEKDAYS, weekDays, WEEKS } from './coach'
-import { adjust, journey, lifted, muscleWeek, MOODS, type Mood } from './extras'
+import { adjust, journey, lifted, muscleWeek, MOODS, type Mood, scene } from './extras'
 import { go } from './nav'
 import { minutes } from './programs'
 import { loadPlayer } from './Stage'
 import { BodyMap, WeekBar } from './shapes'
 import { set, useStore } from './store'
-import { art, base, Count, count, doseText, Icon, Logo, MOVES_, Row, Said, scene, unit, WEEKS_, KILOS } from './ui'
+import { art, base, Count, count, doseText, Icon, Logo, MOVES_, Row, Said, unit, WEEKS_, KILOS } from './ui'
 import { t } from './lang'
 
 export function Home({ byId }: { byId: Map<string, Exercise> }) {
@@ -47,7 +47,7 @@ export function Home({ byId }: { byId: Map<string, Exercise> }) {
   const { train, missed, next: nextWeekday } = plannedToday(state, now)
   const rest = !active && !more && !train
   const items = active ? active.entries : adjust(shown.items, mood)
-  const picture = rest ? 'rest' : scene(active ?? shown)
+  const picture = rest ? 'rest' : scene(active ?? shown, profile!.sex)
   const lazy = muscleWeek(sessionsInWeek(sessions, now), byId).filter((m) => !m.sets).map((m) => t(m.name))
   const kg = lifted(sessions, byId)
   const { passed, next, left } = journey(kg)
@@ -129,7 +129,7 @@ export function Home({ byId }: { byId: Map<string, Exercise> }) {
           <div class="scenes" role="group" aria-label={t('أيام البرنامج')}>
             {plan.map((d, i) => (
               <button key={i} aria-pressed={i === (active ? active.day : day)} disabled={Boolean(active) && i !== active!.day} onClick={() => { setDay(i); setMore(true) }}>
-                <img src={art(scene(d))} alt="" loading="lazy" />
+                <img src={art(scene(d, profile.sex))} alt="" loading="lazy" />
                 <span>
                   <strong>{t(d.name)}</strong>
                   <small>{minutes(d)}{' '}{t('دقيقة')}</small>

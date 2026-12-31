@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { THINGS } from './extras'
+import { THINGS, scene } from './extras'
 import { allowExact, native, restIsLate, save, SITE } from './native'
 import { remind } from './remind'
 import { home } from './nav'
@@ -7,7 +7,7 @@ import { WEEKDAYS } from './coach'
 import type { Profile } from './programs'
 import { loadPlayer } from './Stage'
 import { empty, get, parse, set, useStore } from './store'
-import { art, base, Icon, scene, Sheet, thumb } from './ui'
+import { art, base, Icon, Sheet, thumb } from './ui'
 import { lang, SPOKEN, speak, t, type Lang } from './lang'
 
 /** Fetches everything the plan shows. The service worker keeps it. */
@@ -16,7 +16,7 @@ async function download(sex: Profile['sex'], onStep: (share: number) => void) {
   const library = new Library(`${base}data`)
   const { plan } = get()
   const ids = [...new Set(plan.flatMap((d) => d.items.map((i) => i.exercise)))]
-  const pictures = [...new Set([...plan.map(scene), 'rest', 'finish', 'face', 'notes', ...THINGS.map((t) => `thing-${t.picture}`)])].map(art)
+  const pictures = [...new Set([...plan.map((d) => scene(d, sex)), 'rest', 'finish', 'face', 'notes', ...THINGS.map((t) => `thing-${t.picture}`)])].map(art)
   const map = ['front', 'back'].flatMap((v) => ['', '-chest', '-back', '-shoulders', '-arms', '-core', '-legs', '-glutes'].filter((p) => v === 'front' || p !== '-chest').map((p) => `${base}muscles/body-${sex}-${v}${p}.webp`))
   await Promise.all([library.skin(sex), ...pictures, ...map].map((url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url) })))
   let done = 0

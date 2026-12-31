@@ -5,7 +5,8 @@ import { crowded, makePlan, minutes, PHASES, reasons, type Profile } from './pro
 import { remind } from './remind'
 import { Loading, Tape } from './shapes'
 import { set, useStore } from './store'
-import { art, base, Count, Icon, Logo, MOVES_, scene, thumb, unit } from './ui'
+import { scene } from './extras'
+import { art, base, Count, Icon, Logo, MOVES_, thumb, unit } from './ui'
 import { english, SPOKEN, speak, t } from './lang'
 
 export function Welcome() {
@@ -248,7 +249,7 @@ export function Ready() {
         <ol class="agenda">
           {plan.map((d, i) => (
             <li key={i} style={{ '--i': i }}>
-              <img src={art(scene(d))} alt="" />
+              <img src={art(scene(d, profile.sex))} alt="" />
               <span>
                 <small>{d.weekday === undefined ? t`تمرينة ${i + 1}` : t`يوم ${WEEKDAYS[d.weekday]}`}</small>
                 <strong>{t(d.name)}</strong>

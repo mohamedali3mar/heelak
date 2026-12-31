@@ -1,6 +1,6 @@
 import type { Exercise } from './catalog'
 import { daysBetween, records, streak, type Session } from './coach'
-import { options, type Item, type Profile, type Slot } from './programs'
+import { options, type Day, type Item, type Profile, type Slot } from './programs'
 import { t } from './lang'
 
 /** How the person feels today changes the workout, not the plan. */
@@ -132,3 +132,13 @@ export function medals(sessions: Session[], kg: number): { name: string; big: st
     { name: t('50 تمرينة'), big: '50', got: n >= 50 },
   ]
 }
+
+/** Every day of a plan has its own scene, with a man or a woman like the 3D model. */
+const SCENES: [RegExp, string][] = [
+  [/كامل أ/, 'full'],
+  [/كامل ب|دفع/, 'push'],
+  [/سحب|علوي ب/, 'pull'],
+  [/علوي/, 'upper'],
+  [/./, 'legs'],
+]
+export const scene = (day: Pick<Day, 'name'>, sex: string) => `${SCENES.find(([match]) => match.test(day.name))![1]}-${sex}`
