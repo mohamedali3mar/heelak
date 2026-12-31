@@ -1,4 +1,4 @@
-package io.github.mohamedali3mar.heelak;
+package com.maosoft.heelak;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

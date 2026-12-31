@@ -32,7 +32,7 @@ const TEXT = {
       ['أنزله على الموبايل إزاي؟', 'افتحه من المتصفح واختار "إضافة إلى الشاشة الرئيسية"، وهيفتح زي أي تطبيق.'],
       ['ينفع لو عندي إصابة؟', 'بيشيل التمارين اللي بتحمل على المكان اللي بيوجعك، بس ده إرشاد عام مش نصيحة طبية. اسأل دكتور الأول.'],
     ],
-    end: ['يلا؟', 'أول تمرينة مستنياك'], privacy: 'الخصوصية', help: 'مساعدة وبلاغات', source: 'الكود مفتوح المصدر', credit: 'التمارين والمجسمات من مشروع TalktoFit 3D Exercises المفتوح المصدر.',
+    end: ['يلا؟', 'أول تمرينة مستنياك'], privacy: 'الخصوصية', help: 'مساعدة وبلاغات', source: 'الكود مفتوح المصدر', credit: 'حيلك من تطوير MAO Soft. التمارين والمجسمات من مشروع TalktoFit 3D Exercises المفتوح المصدر.',
   },
   en: {
     dir: 'ltr', code: 'en', up: '../../', other: '../', otherName: 'العربية', otherCode: 'ar', home: './', brand: 'Heelak',
@@ -56,12 +56,12 @@ const TEXT = {
       ['How do I put it on my phone?', 'Open it in the browser and choose "Add to Home Screen". It then opens like any other app.'],
       ['Can I use it with an injury?', 'It leaves out exercises that load the part that hurts, but this is general guidance, not medical advice. Ask a doctor first.'],
     ],
-    end: ['Ready?', 'Your first workout is waiting'], privacy: 'Privacy', help: 'Help and reports', source: 'Open source', credit: 'The exercises and 3D models come from the open-source project TalktoFit 3D Exercises.',
+    end: ['Ready?', 'Your first workout is waiting'], privacy: 'Privacy', help: 'Help and reports', source: 'Open source', credit: 'Heelak is made by MAO Soft. The exercises and 3D models come from the open-source project TalktoFit 3D Exercises.',
   },
 }
 const PRIVACY = {
   ar: ['سياسة الخصوصية', 'آخر تحديث: 31 ديسمبر 2026', [
-    ['المختصر', 'حيلك مش بيجمع أي بيانات عنك. مفيش حساب، ومفيش إعلانات، ومفيش أدوات تتبع أو تحليلات.'],
+    ['المختصر', 'حيلك من تطوير MAO Soft، ومش بيجمع أي بيانات عنك. مفيش حساب، ومفيش إعلانات، ومفيش أدوات تتبع أو تحليلات.'],
     ['إيه اللي بيتحفظ وفين', 'إجاباتك وبرنامجك وتمارينك وأوزانك ووزن جسمك بيتحفظوا على جهازك بس. إحنا مش بنستلمهم ومش بنقدر نشوفهم. لو النسخ الاحتياطي بتاع موبايلك شغال، ممكن بيانات التطبيق تدخل في نسختك الاحتياطية إنت عند جوجل أو آبل.'],
     ['الإشعارات', 'لو وافقت، التطبيق بيفكرك بميعاد التمرين وبنهاية الراحة. الإشعارات بتتعمل على جهازك ومش بتعدي على أي سيرفر.'],
     ['المشاركة', 'فاتورة التمرينة ولينك التحدي ونسخة البيانات بيخرجوا من جهازك بس لما إنت تختار تبعتهم، وللي إنت تختاره.'],
@@ -71,7 +71,7 @@ const PRIVACY = {
     ['تواصل', 'أي سؤال عن الخصوصية ابعته من صفحة البلاغات على GitHub.'],
   ]],
   en: ['Privacy policy', 'Last updated: 31 December 2026', [
-    ['In short', 'Heelak collects no data about you. There is no account, there are no ads, and there are no tracking or analytics tools.'],
+    ['In short', 'Heelak is made by MAO Soft and collects no data about you. There is no account, there are no ads, and there are no tracking or analytics tools.'],
     ['What is stored, and where', 'Your answers, plan, workouts, weights and body weight are stored on your device only. We do not receive them and cannot see them. If the backup of your phone is on, the data of the app may be part of your own backup at Google or Apple.'],
     ['Notifications', 'If you agree, the app reminds you of your workouts and of the end of a rest. The notifications are made on your device and pass through no server.'],
     ['Sharing', 'The workout receipt, the challenge link and the backup file leave your device only when you choose to send them, and only to whom you choose.'],

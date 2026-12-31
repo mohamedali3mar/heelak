@@ -14,10 +14,10 @@ def keySettingsFile = new File(keys, 'keystore.properties')
 if (keySettingsFile.exists()) keySettingsFile.withInputStream { keySettings.load(it) }
 
 android {
-    namespace = "io.github.mohamedali3mar.heelak"
+    namespace = "com.maosoft.heelak"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.mohamedali3mar.heelak"
+        applicationId "com.maosoft.heelak"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

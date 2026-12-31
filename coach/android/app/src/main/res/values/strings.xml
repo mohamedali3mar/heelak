@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">حيلك</string>
     <string name="title_activity_main">حيلك</string>
-    <string name="package_name">io.github.mohamedali3mar.heelak</string>
-    <string name="custom_url_scheme">io.github.mohamedali3mar.heelak</string>
+    <string name="package_name">com.maosoft.heelak</string>
+    <string name="custom_url_scheme">com.maosoft.heelak</string>
 </resources>

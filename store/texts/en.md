@@ -8,43 +8,44 @@ Heelak: Gym Coach in 3D
 
 **Short description** (80)
 
-A gym plan made for you, 684 exercises in 3D, and your weights. Works offline.
+Your own gym plan, 684 exercises in 3D and smart weight tracking. Works offline.
 
 **Full description** (4000)
 
-You lift. I've got the rest.
+You lift. We do the rest.
 
-Heelak is a gym coach in your phone. It builds a plan around your days, shows every move as a 3D model, and tells you when to add weight.
+Heelak is a complete gym coach in your phone. It builds a plan around your days and your goal, shows every move as a 3D model, and works out the right weight for your next workout.
 
-A plan made for you
-• 8 questions: your goal, your free days, your equipment, and anything that hurts
-• 12 weeks spread over your days, so every muscle rests before it works again
-• Full gym, dumbbells at home, or just your body weight
+A plan built around you
+• 8 quick questions: your goal, your days, your equipment, and any joint that hurts
+• A 12-week plan, spread so that every muscle gets its rest
+• For a full gym, dumbbells at home, or body weight only
 
-See the move done right
-• 684 exercises in 3D that you can turn and slow down
-• Tap a common mistake to see wrong next to right
+684 exercises in 3D
+• Turn the model with a finger and see the move from any angle
+• Slow it down and study the details
+• Compare the right form with common mistakes
 • Machine taken? Swap it for another exercise for the same muscle
 
-Your weights, worked out
-• Log weight and reps in a second
-• The next weight comes from your last workout: up when you hit all your reps, down when you struggle
-• Shows which plates go on each side of the bar
-• A rest timer that tells you when to go again
+Progress in numbers
+• Log weight and reps with a tap
+• Your next weight is worked out from your last workout
+• See which plates go on each side of the bar
+• A rest timer that alerts you even when the app is in the background
 
-Reasons to come back
-• A map of your body that lights up with every muscle you train
-• A receipt after every workout, paid in sweat
-• Have you lifted an elephant or an airliner? You'll find out
-• Spin the plate when you don't know what to train
+Reasons to keep going
+• A body map that lights up with every muscle you train
+• A receipt for every workout, ready to share with friends
 • The one-minute challenge: set a number and dare a friend to beat it
 
-Your privacy
-No account, no ads, no tracking. Your data stays on your device.
+Privacy first
+No account, no ads, no tracking. Your data stays on your device, and the whole app works offline.
 
-In English and Arabic. Works offline.
+Available in English and Arabic.
 
-This is general guidance, not medical advice. If you have an injury, a chronic illness or are pregnant, ask a doctor before you start.
+Note: this is general fitness guidance, not medical advice. Ask your doctor before you start if you have an injury, a chronic illness or are pregnant.
+
+Made by MAO Soft.
 
 ## App Store
 

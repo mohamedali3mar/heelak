@@ -63,7 +63,7 @@
 
 زود رقم النسخة قبل البناء، المتاجر مش بتقبل نفس الرقم مرتين: `versionCode` و`versionName` في `coach/android/app/build.gradle`، و`CURRENT_PROJECT_VERSION` و`MARKETING_VERSION` في Xcode. وقبلهم `npx vite build coach` و`npx cap sync`.
 
-راجع الأسئلة وقت الرفع، المتاجر بتغير فيها. ومعرف التطبيق `io.github.mohamedali3mar.heelak` مش بيتغير بعد أول نشر.
+راجع الأسئلة وقت الرفع، المتاجر بتغير فيها. ومعرف التطبيق `com.maosoft.heelak` مش بيتغير بعد أول نشر.
 
 ## لو غيرت الشاشات
 
