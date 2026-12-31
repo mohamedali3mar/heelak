@@ -14,11 +14,18 @@ if [ -e "$key" ] && [ ! -e "$settings" ]; then
   exit 1
 fi
 if [ ! -e "$key" ]; then
-  echo "أول مرة: هنعمل مفتاح التوقيع. اكتب باسورد جديد: 8 حروف إنجليزي أو أرقام على الأقل."
-  read -rsp "الباسورد: " HEELAK_PASS; echo
-  read -rsp "اكتبه تاني: " again; echo
-  [ "$HEELAK_PASS" = "$again" ] || { echo "الاتنين مش زي بعض. شغل الأمر تاني."; exit 1; }
-  [[ "$HEELAK_PASS" =~ ^[A-Za-z0-9]{8,}$ ]] || { echo "لازم 8 على الأقل، حروف إنجليزي وأرقام بس."; exit 1; }
+  echo "أول مرة: هنعمل مفتاح التوقيع. اكتب باسورد جديد: 8 على الأقل، حروف إنجليزي وأرقام ورموز، من غير مسافات."
+  while true; do
+    read -rsp "الباسورد: " HEELAK_PASS || exit 1; echo
+    # A backslash means something else in the settings file.
+    if ! LC_ALL=C grep -qE '^[!-~]{8,}$' <<< "$HEELAK_PASS" || [[ "$HEELAK_PASS" == *\\* ]]; then
+      echo "مش نافع: لازم 8 على الأقل بالإنجليزي، من غير مسافات ولا علامة \\. لو الكيبورد عربي حوله. جرب تاني."
+      continue
+    fi
+    read -rsp "اكتبه تاني: " again || exit 1; echo
+    [ "$HEELAK_PASS" = "$again" ] && break
+    echo "الاتنين مش زي بعض. جرب تاني."
+  done
   export HEELAK_PASS
   mkdir -p "$HEELAK_KEYS"
   "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$key" -alias upload -keyalg RSA -keysize 4096 -validity 10000 \
